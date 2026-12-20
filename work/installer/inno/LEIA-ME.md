@@ -38,11 +38,21 @@ refaz `file-hashes.txt` depois de trocar o ícone instalado pela logo nova.
   antigo se o arquivo não existir).
 - Atalho opcional na Área de Trabalho, atalho no Menu Iniciar e
   `Abrir Launcher` na pasta; página final com opção de abrir o launcher.
-- Desinstalador nas Configurações do Windows.
+- Desinstalador nas Configurações do Windows, com **registro único**:
+  instalar ou desinstalar por qualquer um dos instaladores limpa a
+  entrada do outro quando ela aponta para a mesma pasta (sem entrada
+  duplicada nem órfã). A atualização automática continua pelo pacote
+  `-Setup.exe` do instalador atual; este Inno é instalador extra.
+- As proteções de pasta (dentro do Central Arquivista, pasta de outro
+  programa, manifesto de outro produto, links/junctions, pasta do
+  sistema, launcher aberto) valem também na instalação silenciosa
+  (`/SILENT /DIR=...`), não só na tela de escolha de pasta.
 - **Preserva dados de quem já usa:** `Dados`, `Biblioteca`, `Cache`,
   `Capas` e `BackupsFrontend` não são sobrescritos na instalação por cima
   nem apagados na desinstalação. Desinstalar remove o programa e os
-  atalhos e deixa dados e jogos na pasta.
+  atalhos e deixa dados e jogos na pasta — junto com o
+  `frontend.manifest`, para reinstalar na mesma pasta voltar com os
+  dados (pasta só com as pastas de dados também é aceita).
 
 ## Checklist de teste no PC do autor (antes de qualquer release)
 
@@ -56,8 +66,20 @@ refaz `file-hashes.txt` depois de trocar o ícone instalado pela logo nova.
       a pasta dela no assistente: instala naquela pasta mesmo, sem criar
       subpasta `TarginoLauncher-Recompilados`; dados, biblioteca, capas e
       configurações continuam iguais e o launcher abre com os 623 jogos.
-- [ ] Desinstalar pelo Windows: programa e atalhos somem, `Dados`,
-      `Biblioteca`, `Capas` e `Cache` continuam na pasta.
-- [ ] Reinstalar depois de desinstalar: volta a funcionar com os dados.
+- [ ] Ciclo completo numa pasta de teste descartável (nunca na pasta
+      real): instalar → desinstalar pelo Windows → conferir que
+      **nenhuma** entrada do TarginoLauncher sobrou nas Configurações
+      apontando para a pasta de teste → `Dados`, `Biblioteca`, `Capas`,
+      `Cache` e `frontend.manifest` continuam na pasta → reinstalar na
+      **mesma** pasta: aceita sem recusar e volta com os dados.
+- [ ] Instalação silenciosa em pasta proibida
+      (`SetupInno.exe /SILENT /DIR=<pasta dentro do Central Arquivista>`
+      e numa pasta com arquivos de outra coisa): precisa recusar sem
+      copiar nada.
+- [ ] Com o launcher aberto a partir da pasta de teste, tentar instalar
+      por cima dela: precisa recusar pedindo para fechar o launcher.
+- [ ] Instalar por cima da instalação real (feita pelo instalador
+      antigo): no Windows sobra **uma** entrada só do TarginoLauncher,
+      apontando para a pasta real.
 - [ ] Conferir o aviso do SmartScreen/antivírus e anotar o comportamento
       (instalador sem assinatura digital de editor, como o atual).

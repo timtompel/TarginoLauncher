@@ -79,6 +79,13 @@ class Uninstall {
    string keyName="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TarginoLauncherRecompilados";
    bool own=false;using(var key=Registry.CurrentUser.OpenSubKey(keyName)){own=key!=null&&string.Equals((string)key.GetValue("InstallLocation"),root,StringComparison.OrdinalIgnoreCase);}
    if(own)Registry.CurrentUser.DeleteSubKeyTree(keyName);
+   // Registro unico: a entrada do instalador Inno para a mesma pasta
+   // tambem sai, para nao sobrar orfa nas Configuracoes do Windows.
+   try{
+    string innoKey="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{2178DA09-42BF-4F3E-9D6A-63894E7B41F8}_is1";
+    string location=null;using(var key=Registry.CurrentUser.OpenSubKey(innoKey)){if(key!=null)location=key.GetValue("InstallLocation") as string;}
+    if(location!=null&&string.Equals(location.TrimEnd('\\'),root,StringComparison.OrdinalIgnoreCase))Registry.CurrentUser.DeleteSubKeyTree(innoKey);
+   }catch{}
    CleanEmptyProgramFolders(root);
    MessageBox.Show("Frontend removido. Dados e backups foram mantidos.\r\n"+(removeGames?"Biblioteca enviada para a Lixeira.":"Jogos preservados.")+"\r\nO desinstalador e o manifesto permanecem para permitir reinstalacao.","TarginoLauncher");
   }catch(Exception e){MessageBox.Show(e.Message,"Nao foi possivel desinstalar",MessageBoxButtons.OK,MessageBoxIcon.Error);}
