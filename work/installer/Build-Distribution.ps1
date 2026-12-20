@@ -19,6 +19,13 @@ if(-not(Test-Path -LiteralPath $logoB64)){throw 'Logo nao encontrada: work\distr
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'inno\TermoDeUso.txt') -Destination (Join-Path $payload 'TERMO-DE-USO.txt')
 New-Item -ItemType Directory -Force -Path (Join-Path $payload 'Recursos\Controles')|Out-Null
 Get-ChildItem -LiteralPath (Join-Path $Workspace 'work\distribution-assets\Controles') -File|Where-Object {$_.Extension -in @('.jpg','.txt')}|Copy-Item -Destination (Join-Path $payload 'Recursos\Controles')
+# Foto real do Xbox Series versionada em base64 (conector so aceita texto):
+# decodifica para o PNG que a tela de controle carrega.
+$xboxB64=Join-Path $Workspace 'work\distribution-assets\Controles\XboxSeries.png.b64'
+if(Test-Path -LiteralPath $xboxB64){[IO.File]::WriteAllBytes((Join-Path $payload 'Recursos\Controles\XboxSeries.png'),[Convert]::FromBase64String([IO.File]::ReadAllText($xboxB64)))}
+$creditsFile=Join-Path $payload 'Recursos\Controles\CREDITOS.txt'
+$creditLine='XboxSeries.png: foto de controle Xbox Series (Microsoft), fonte Console Variations - https://consolevariations.com/database/microsoft-xbox-series-x (imagem via cdn.consolevariations.com).'
+if(-not(Test-Path -LiteralPath $creditsFile) -or -not([IO.File]::ReadAllText($creditsFile).Contains('XboxSeries.png'))){[IO.File]::AppendAllText($creditsFile,($creditLine+[Environment]::NewLine),[Text.UTF8Encoding]::new($false))}
 $assemblyInfo=Join-Path $build 'AssemblyInfo.cs'
 $assemblySource=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'AssemblyInfo.cs')) -replace 'AssemblyInformationalVersion\("[^"]+"\)',('AssemblyInformationalVersion("'+$Version+'")')
 [IO.File]::WriteAllText($assemblyInfo,$assemblySource)
