@@ -25,10 +25,13 @@ $script:BaseCheck=$null;$script:BaseLatestResult=$null
 $settingsSource=New-Object Windows.Controls.Button
 $settingsDialog=Show-LauncherSettings @(
     @{title='Biblioteca';icon='B';summary='623 jogos';expanded=$true;items=@(@{label='Escolher biblioteca';description='Pasta';source=$settingsSource;enabled=$true})},
-    @{title='Atualizacoes';icon='A';summary='Launcher 0.1.12';expanded=$false;items=@(@{label='Cancelar atualizacao do launcher';description='Nenhuma atualizacao em andamento';source=$settingsSource;enabled=$false})}
+    @{title='Atualizacoes';icon='A';summary='Launcher 0.1.12';expanded=$false;items=@(@{label='Cancelar atualizacao do launcher';description='Nenhuma atualizacao em andamento';source=$settingsSource;enabled=$false})},
+    # Regressao: grupo/item sem opcionais (icon/summary/expanded/description/
+    # badge) nao pode lancar PropertyNotFoundException sob Set-StrictMode.
+    @{title='Minimo';items=@(@{label='Item minimo';source=$settingsSource;enabled=$true})}
 )
 $settingsGroups=$settingsDialog.Tag.groups
-if($settingsGroups.Count -ne 2){throw 'Grupos de Configuracoes ausentes.'}
+if($settingsGroups.Count -ne 3){throw 'Grupos de Configuracoes ausentes.'}
 if($settingsGroups[0].body.Visibility -ne 'Visible' -or $settingsGroups[1].body.Visibility -ne 'Collapsed'){throw 'Estado inicial dos grupos incorreto (Biblioteca aberta, demais fechados).'}
 if($settingsGroups[0].arrow.RenderTransform.Angle -ne 90 -or $settingsGroups[1].arrow.RenderTransform.Angle -ne 0){throw 'Setas dos grupos nao refletem o estado.'}
 $settingsGroups[1].head.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))

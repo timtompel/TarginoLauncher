@@ -55,6 +55,17 @@ function Show-LauncherSettings($Groups) {
     $dialog.SizeToContent='Height';$dialog.MaxHeight=[Math]::Max(480,$workArea.Height-40)
     $dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#0B1512';$dialog.Foreground='#EEF6F0';$dialog.FontFamily='Segoe UI';$dialog.ResizeMode='CanResizeWithGrip'
     Enable-ModalKeyboard $dialog
+    # Grupos/itens sao hashtables e nem todo item tem badge (so o de jogos
+    # instalados). Com Set-StrictMode, acessar chave ausente lanca
+    # PropertyNotFoundException e a tela nem abre; completa os opcionais.
+    foreach($group in $Groups){
+        foreach($key in @('icon','summary')){if(-not $group.ContainsKey($key)){$group[$key]=''} }
+        if(-not $group.ContainsKey('expanded')){$group['expanded']=$false}
+        if(-not $group.ContainsKey('items')){$group['items']=@()}
+        foreach($item in $group.items){
+            foreach($key in @('description','badge')){if(-not $item.ContainsKey($key)){$item[$key]=''} }
+        }
+    }
     $state=@{chosen=$null;groups=@()}
     $dialog.Tag=$state
     $root=New-Object Windows.Controls.Grid;$root.Margin='20,18,20,16'
