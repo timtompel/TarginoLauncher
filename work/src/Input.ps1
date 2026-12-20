@@ -208,27 +208,82 @@ function Show-ControlSearch {
     if($Games.SelectedItem){[void]$Games.SelectedItem.Focus()}
 }
 function Show-ControlSettings {
-    $dialog=New-Object Windows.Window;$dialog.Title='Controle do launcher';if(-not $Verify){$dialog.Owner=$window};$dialog.Width=860;$dialog.Height=660;$dialog.MinWidth=760;$dialog.MinHeight=520;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#1B2428';$dialog.Foreground='White';$dialog.FontFamily='Segoe UI'
+    $dialog=New-Object Windows.Window;$dialog.Title='Controle do launcher';if(-not $Verify){$dialog.Owner=$window};$dialog.Width=980;$dialog.Height=700;$dialog.MinWidth=880;$dialog.MinHeight=600;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#0B1512';$dialog.Foreground='#EEF6F0';$dialog.FontFamily='Segoe UI'
     Enable-ModalKeyboard $dialog
-    $layout=New-Object Windows.Controls.Grid;$layout.Margin='20'
-    $column=New-Object Windows.Controls.ColumnDefinition;$column.Width=[Windows.GridLength]::new(310);[void]$layout.ColumnDefinitions.Add($column)
+    $root=New-Object Windows.Controls.Grid;$root.Margin='20'
+    [void]$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition))
+    $bodyRow=New-Object Windows.Controls.RowDefinition;$bodyRow.Height=[Windows.GridLength]::new(1,[Windows.GridUnitType]::Star);[void]$root.RowDefinitions.Add($bodyRow)
+    [void]$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition))
+    # Topo: titulo, instrucao e pilula de status (preenchida pela previa).
+    $header=New-Object Windows.Controls.DockPanel;$header.Margin='0,0,0,14'
+    $headerStatus=New-Object Windows.Controls.StackPanel;$headerStatus.VerticalAlignment='Center'
+    [Windows.Controls.DockPanel]::SetDock($headerStatus,'Right');[void]$header.Children.Add($headerStatus)
+    $headerText=New-Object Windows.Controls.StackPanel
+    $title=New-Object Windows.Controls.TextBlock;$title.Text='Controle do launcher';$title.FontSize=21;$title.FontWeight='SemiBold';[void]$headerText.Children.Add($title)
+    $subtitle=New-Object Windows.Controls.TextBlock;$subtitle.Text='Clique numa acao e aperte o botao desejado no controle. Tambem pode digitar o numero (1 a 32); botoes ja usados trocam de acao. Xbox usa A/B/X/Y e Start automaticamente.';$subtitle.TextWrapping='Wrap';$subtitle.FontSize=12.5;$subtitle.Foreground='#9FC3AB';$subtitle.Margin='0,3,18,0';[void]$headerText.Children.Add($subtitle)
+    [void]$header.Children.Add($headerText);[void]$root.Children.Add($header)
+    # Corpo: foto com anel a esquerda, cartoes de acao a direita.
+    $layout=New-Object Windows.Controls.Grid
+    $column=New-Object Windows.Controls.ColumnDefinition;$column.Width=[Windows.GridLength]::new(400);[void]$layout.ColumnDefinitions.Add($column)
     [void]$layout.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
-    $previewPanel=New-Object Windows.Controls.StackPanel;$previewPanel.Margin='0,0,22,0';[void]$layout.Children.Add($previewPanel)
-    Add-ControllerPreview $dialog $previewPanel
+    $previewPanel=New-Object Windows.Controls.StackPanel;$previewPanel.Margin='0,0,18,0';[void]$layout.Children.Add($previewPanel)
+    Add-ControllerPreview $dialog $previewPanel $headerStatus
+    $help=New-Object Windows.Controls.TextBlock;$help.Text='Selecione uma acao ao lado. O botao correspondente acende na foto.';$help.TextWrapping='Wrap';$help.FontSize=12.5;$help.Foreground='#9FC3AB';$help.Margin='0,10,0,0';[void]$previewPanel.Children.Add($help)
     $panel=New-Object Windows.Controls.StackPanel
-    $help=New-Object Windows.Controls.TextBlock;$help.Text='USB: selecione o campo da acao, solte os botoes e pressione o desejado. Tambem pode digitar o numero (1 a 32). Botoes ja usados trocam de acao. Xbox usa A/B/X/Y e Start automaticamente.';$help.TextWrapping='Wrap';$help.Margin='0,0,0,12';[void]$panel.Children.Add($help)
-    $labels=@{Confirm='Confirmar / Jogar';Back='Voltar';Details='Detalhes';Platforms='Plataformas (Y)';Actions='Acoes (Select)';Start='Start';PageLeft='Pagina anterior (L)';PageRight='Proxima pagina (R)'}
-    $fields=@{}
-    $capture=@{target=$null;armed=$false;fields=$fields;hint=$help}
+    $fields=@{};$cards=@{}
+    $capture=@{target=$null;armed=$false;fields=$fields;cards=$cards;hint=$help}
     $dialog.Tag.capture=$capture
-    foreach($key in 'Confirm','Back','Details','Platforms','Actions','Start','PageLeft','PageRight'){
-        $row=New-Object Windows.Controls.DockPanel;$row.Margin='0,4,0,4';$label=New-Object Windows.Controls.TextBlock;$label.Text=$labels[$key];$label.Width=230;[void]$row.Children.Add($label)
-        $box=New-Object Windows.Controls.TextBox;$box.Text=[string]$script:ControlMap[$key];$box.Padding='6';$fields[$key]=$box;[void]$row.Children.Add($box);[void]$panel.Children.Add($row)
-        $box.Add_GotKeyboardFocus({param($sender,$eventArgs) $capture.target=$sender;$capture.armed=$false;$capture.hint.Text='Solte os botoes e pressione o botao para esta acao.';$sender.SelectAll()}.GetNewClosure())
-        $box.Add_LostKeyboardFocus({param($sender,$eventArgs) if($capture.target -eq $sender){$capture.target=$null;$capture.armed=$false}}.GetNewClosure())
+    foreach($visual in Get-ControllerActionVisuals){
+        $key=[string]$visual.Key
+        $card=New-Object Windows.Controls.Border;$card.Background='#132219';$card.BorderBrush='#244434';$card.BorderThickness='1';$card.CornerRadius='11';$card.Padding='12,9,12,9';$card.Margin='0,0,0,7';$card.Cursor='Hand'
+        $cardGrid=New-Object Windows.Controls.Grid
+        $chipColumn=New-Object Windows.Controls.ColumnDefinition;$chipColumn.Width=[Windows.GridLength]::new(46);[void]$cardGrid.ColumnDefinitions.Add($chipColumn)
+        [void]$cardGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+        [void]$cardGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+        $chip=New-Object Windows.Controls.Border;$chip.Width=34;$chip.Height=34;$chip.CornerRadius='17';$chip.Background=[string]$visual.Color;$chip.HorizontalAlignment='Left';$chip.VerticalAlignment='Center'
+        $chipText=New-Object Windows.Controls.TextBlock;$chipText.Text=[string]$visual.Chip;$chipText.FontWeight='Bold';$chipText.FontSize=if(([string]$visual.Chip).Length -gt 1){11}else{15}
+        $chipText.Foreground=if($key -eq 'Platforms'){'#231A00'}else{'White'};$chipText.HorizontalAlignment='Center';$chipText.VerticalAlignment='Center';$chip.Child=$chipText
+        [void]$cardGrid.Children.Add($chip)
+        $texts=New-Object Windows.Controls.StackPanel;$texts.VerticalAlignment='Center'
+        $label=New-Object Windows.Controls.TextBlock;$label.Text=[string]$visual.Label;$label.FontSize=14;$label.FontWeight='SemiBold';[void]$texts.Children.Add($label)
+        $description=New-Object Windows.Controls.TextBlock;$description.Text=[string]$visual.Description;$description.FontSize=11.5;$description.Foreground='#9FC3AB';$description.TextWrapping='Wrap';[void]$texts.Children.Add($description)
+        [Windows.Controls.Grid]::SetColumn($texts,1);[void]$cardGrid.Children.Add($texts)
+        $badge=New-Object Windows.Controls.Border;$badge.Background='#0B1512';$badge.BorderBrush='#2C5A3E';$badge.BorderThickness='1';$badge.CornerRadius='8';$badge.Padding='10,5,10,5';$badge.VerticalAlignment='Center'
+        $badgeRow=New-Object Windows.Controls.StackPanel;$badgeRow.Orientation='Horizontal'
+        $badgeLabel=New-Object Windows.Controls.TextBlock;$badgeLabel.Text='Botao ';$badgeLabel.Foreground='#B9F0C8';$badgeLabel.FontSize=12.5;$badgeLabel.VerticalAlignment='Center';[void]$badgeRow.Children.Add($badgeLabel)
+        $box=New-Object Windows.Controls.TextBox;$box.Text=[string]$script:ControlMap[$key];$box.Tag=$key;$box.Width=30;$box.FontSize=12.5;$box.Foreground='#B9F0C8';$box.Background=[Windows.Media.Brushes]::Transparent;$box.BorderThickness='0';$box.CaretBrush=[Windows.Media.Brushes]::White;$box.TextAlignment='Center';$box.VerticalAlignment='Center'
+        [void]$badgeRow.Children.Add($box);$badge.Child=$badgeRow
+        [Windows.Controls.Grid]::SetColumn($badge,2);[void]$cardGrid.Children.Add($badge)
+        $card.Child=$cardGrid;$fields[$key]=$box;$cards[$key]=$card;[void]$panel.Children.Add($card)
+        $card.Add_MouseLeftButtonDown({param($sender,$eventArgs) [void]$box.Focus()}.GetNewClosure())
+        $box.Add_GotKeyboardFocus({param($sender,$eventArgs)
+            $capture.target=$sender;$capture.armed=$false
+            foreach($otherCard in $capture.cards.Values){$otherCard.BorderBrush='#244434';$otherCard.Background='#132219'}
+            $card.BorderBrush='#35D465';$card.Background='#173A24'
+            $capture.hint.Text='Solte os botoes e pressione o botao para esta acao.'
+            $sender.SelectAll();Update-ControllerRing $dialog
+        }.GetNewClosure())
+        $box.Add_LostKeyboardFocus({param($sender,$eventArgs)
+            if($capture.target -eq $sender){$capture.target=$null;$capture.armed=$false;$card.BorderBrush='#244434';$card.Background='#132219';Update-ControllerRing $dialog}
+        }.GetNewClosure())
     }
-    $errorLabel=New-Object Windows.Controls.TextBlock;$errorLabel.Foreground='LightSalmon';$errorLabel.TextWrapping='Wrap';[void]$panel.Children.Add($errorLabel)
-    $save=New-Object Windows.Controls.Button;$save.Content='Salvar controle';$save.Padding='12,8';$save.Margin='0,16,0,0'
+    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel;$scroll.VerticalScrollBarVisibility='Auto'
+    [Windows.Controls.Grid]::SetColumn($scroll,1);[void]$layout.Children.Add($scroll)
+    [Windows.Controls.Grid]::SetRow($layout,1);[void]$root.Children.Add($layout)
+    # Rodape: erro, restaurar padrao e salvar.
+    $footer=New-Object Windows.Controls.Grid;$footer.Margin='0,14,0,0'
+    [void]$footer.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+    $restoreColumn=New-Object Windows.Controls.ColumnDefinition;$restoreColumn.Width=[Windows.GridLength]::new(180);[void]$footer.ColumnDefinitions.Add($restoreColumn)
+    $saveColumn=New-Object Windows.Controls.ColumnDefinition;$saveColumn.Width=[Windows.GridLength]::new(220);[void]$footer.ColumnDefinitions.Add($saveColumn)
+    $errorLabel=New-Object Windows.Controls.TextBlock;$errorLabel.Foreground='LightSalmon';$errorLabel.TextWrapping='Wrap';$errorLabel.VerticalAlignment='Center';$errorLabel.Margin='0,0,12,0';[void]$footer.Children.Add($errorLabel)
+    $restore=New-Object Windows.Controls.Button;$restore.Content='Restaurar padrao';$restore.Padding='12,10';$restore.Margin='0,0,10,0';$restore.Background='#1A2B21';$restore.Foreground='#CFE8D6';$restore.BorderBrush='#2C5A3E'
+    $restore.Add_Click({
+        $defaults=@{Confirm=3;Back=2;Details=4;Platforms=1;PageLeft=5;PageRight=6;Actions=9;Start=10}
+        foreach($key in $defaults.Keys){$fields[$key].Text=[string]$defaults[$key]}
+        $errorLabel.Text='';$help.Text='Padrao restaurado. Clique em Salvar controle para aplicar.'
+    }.GetNewClosure())
+    [Windows.Controls.Grid]::SetColumn($restore,1);[void]$footer.Children.Add($restore)
+    $save=New-Object Windows.Controls.Button;$save.Content='Salvar controle';$save.Padding='12,10';$save.Background='#22A34A';$save.Foreground='White';$save.FontWeight='SemiBold';$save.BorderBrush='#22A34A'
     $save.Add_Click({try{
         $map=@{};foreach($key in $fields.Keys){$number=0;if(-not [int]::TryParse($fields[$key].Text,[ref]$number) -or $number -lt 1 -or $number -gt 32){throw 'Use numeros de 1 a 32.'};$map[$key]=$number}
         if(@($map.Values|Sort-Object -Unique).Count -ne $map.Count){throw 'Cada acao precisa de um botao diferente.'}
@@ -237,7 +292,9 @@ function Show-ControlSettings {
         if([IO.File]::Exists($file)){[IO.File]::Replace(($file+'.tmp'),$file,($file+'.bak'))}else{[IO.File]::Move(($file+'.tmp'),$file)}
         $script:ControlMap=$map;$dialog.Close()
     }catch{$errorLabel.Text=$_.Exception.Message}})
-    [void]$panel.Children.Add($save);$scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel;$scroll.VerticalScrollBarVisibility='Auto';[Windows.Controls.Grid]::SetColumn($scroll,1);[void]$layout.Children.Add($scroll);$dialog.Content=$layout
+    [Windows.Controls.Grid]::SetColumn($save,2);[void]$footer.Children.Add($save)
+    [Windows.Controls.Grid]::SetRow($footer,2);[void]$root.Children.Add($footer)
+    $dialog.Content=$root
     if($Verify){return $dialog}
     [void]$dialog.ShowDialog()
 }
