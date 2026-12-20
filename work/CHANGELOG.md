@@ -1,3 +1,32 @@
+# Alterações da 0.1.12 (sobre a 0.1.11)
+
+Fila, atualização de jogos instalados, catálogo e diagnóstico. Resumo a partir das notas oficiais da release v0.1.12.
+
+## 1. Fila de downloads
+
+- Correção do encerramento inesperado ao abrir a fila de downloads.
+- Tratamento seguro ao remover itens ou limpar a fila.
+- Contador da fila diferencia o download ativo dos itens aguardando.
+- A fila permanece sequencial, com um download por vez. Downloads simultâneos de até cinco itens e progresso detalhado da extração permanecem planejados para uma atualização posterior.
+
+## 2. Atualizar jogos instalados
+
+- Nova opção **Configurações → Atualizar jogos instalados**.
+- Atualização individual ou em lote dos jogos instalados.
+- Comparação entre versão instalada e versão disponível antes de atualizar.
+- Relatório de jogos instalados, atualizados, ignorados e com falha.
+
+## 3. Catálogo e diagnóstico
+
+- Validação de IDs duplicados, campos ausentes e links inválidos do catálogo.
+- Detecção de novos títulos adicionados ao catálogo.
+- Exibição de tempo decorrido e velocidade do download quando disponível.
+- Post do Telegram sem versão identificável não interrompe mais uma instalação válida; o jogo é instalado como versão não confirmada para revisão.
+- Tratamento de erros de relógio do Telegram com nova tentativa via NTP.
+- Registro persistente de erros inesperados em `Dados\launcher.log`, ocultando tokens, sessões, senhas e outras informações sensíveis, com rotação automática para evitar crescimento indefinido.
+
+---
+
 # Alterações da 0.1.11 (sobre a 0.1.10)
 
 Resumo completo do que foi feito. Tudo foi revisado por leitura de código; os testes automáticos e o build rodaram no Windows do autor (veja "Validação" no fim).

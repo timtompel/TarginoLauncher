@@ -2,8 +2,6 @@
 
 ## Prioridade atual
 
-- Concluir testes da correcao de extracao UnRAR codigo 9 (caminhos longos), com erros diferenciados por ferramenta e retomada do mesmo download.
-- Publicar correcao e limpeza de downloads/extracoes concluidas pelo updater. Nao copiar arquivos manualmente para a instalacao em uso.
 - Entregar arte de boas-vindas do bot, no tamanho aceito pelo BotFather.
 
 ## Bot TarginoLauncherAvisosBot: escopo aprovado para estudo

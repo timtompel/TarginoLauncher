@@ -8,7 +8,7 @@ Destino autorizado: canal público @TarginoLauncher, https://t.me/TarginoLaunche
 4. Nome exato: TELEGRAM_BOT_TOKEN. Cole o token atual somente no campo secreto do GitHub.
 5. Publique uma release estável com o Setup e update.json já anexados. O workflow Avisar release no Telegram roda no evento published. Não roda em pushes comuns, rascunhos ou prévias.
 
-Para testar depois de configurar: Actions > Avisar release no Telegram > Run workflow, informe v0.1.9. Isso envia uma mensagem real ao canal. Repetir manualmente ou usar Re-run pode duplicar o anúncio; não há banco persistente de avisos.
+Para testar depois de configurar: Actions > Avisar release no Telegram > Run workflow, informe a tag da release que quer anunciar (por exemplo, a da última release publicada). Isso envia uma mensagem real ao canal. Repetir manualmente ou usar Re-run pode duplicar o anúncio; não há banco persistente de avisos.
 
 O token não fica no código. O script não imprime token, URL de API que o contém nem corpo de erro do Telegram. Não habilita broadcasts pagos. Usa somente um envio comum por publicação, sem servidor próprio e sem computador ligado.
 
