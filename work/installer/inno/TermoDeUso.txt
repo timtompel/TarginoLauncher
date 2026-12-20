@@ -1,0 +1,68 @@
+TERMO DE USO — TARGINOLAUNCHER
+Versao 1.0 — 19 de dezembro de 2026
+
+Ao instalar ou usar o TarginoLauncher, voce concorda com este termo.
+Se nao concordar, nao instale e nao use o programa.
+
+1. O QUE E O TARGINOLAUNCHER
+O TarginoLauncher e uma interface comunitaria independente e gratuita,
+criada por Emmanuel Targino (Targino Social Media), para organizar e
+abrir jogos recompilados a partir da biblioteca do projeto Central
+Arquivista ja instalada no seu computador.
+
+2. O QUE ELE NAO E
+- Nao e o Central Arquivista e nao vem com ele. A base, o catalogo e as
+  ferramentas do Central Arquivista pertencem aos seus autores e devem
+  ser obtidos por voce das fontes oficiais do projeto. Os creditos da
+  base sao do projeto Central Arquivista.
+- Nao e um produto oficial de nenhuma empresa de consoles ou jogos, e
+  nao e afiliado, patrocinado ou aprovado por Nintendo, Sega, Sony,
+  Microsoft ou qualquer outra empresa. Nomes, logotipos e marcas citados
+  pertencem aos respectivos donos e sao usados apenas para identificar
+  as plataformas compativeis.
+- Nao inclui jogos. Nenhum jogo e vendido por este programa.
+
+3. SUA RESPONSABILIDADE
+- Use apenas jogos e arquivos que voce tem o direito de usar, conforme
+  a lei do seu pais.
+- Voce e responsavel pelos arquivos que baixa, instala e mantem nas
+  pastas da biblioteca e do programa.
+- Mantenha copia de seguranca dos seus dados, saves e configuracoes.
+
+4. SEUS DADOS E CONFIGURACOES
+Configuracoes, biblioteca propria, capas, cache e registros de uso
+ficam no seu computador, nas pastas Dados, Biblioteca, Capas e Cache da
+instalacao. O TarginoLauncher nao envia seus dados pessoais para o
+autor. Recursos que dependem de servicos de terceiros (por exemplo, o
+Telegram, se voce conectar sua conta) seguem os termos desses servicos
+e usam somente a conta que voce mesmo conectar.
+
+5. ATUALIZACOES
+O programa pode verificar se existe versao nova no repositorio oficial
+(github.com/timtompel/TarginoLauncher). So sao aceitas atualizacoes
+desse repositorio, com assinatura e integridade conferidas. As
+atualizacoes preservam seus dados e sua biblioteca. Nunca desative seu
+antivirus para instalar o TarginoLauncher: se algo pedir isso, nao e o
+programa oficial. Este instalador nao tem assinatura digital de editor,
+e o Windows pode mostrar um aviso por isso.
+
+6. SEM GARANTIA
+O programa e fornecido "como esta", sem garantia de funcionamento em
+todos os computadores ou de atendimento a uma finalidade especifica.
+Na medida permitida pela lei, o autor nao se responsabiliza por perdas
+ou danos decorrentes do uso, incluindo perda de dados ou saves. Por
+isso, mantenha copias de seguranca.
+
+7. DESINSTALACAO
+Voce pode desinstalar a qualquer momento pelas Configuracoes do
+Windows. A desinstalacao remove o programa e os atalhos, mas preserva
+as pastas Dados, Biblioteca, Capas, Cache e BackupsFrontend, para voce
+nao perder configuracoes e jogos. Se quiser apagar tudo, exclua essas
+pastas manualmente depois de desinstalar. O programa original do
+Central Arquivista nao e alterado pela desinstalacao.
+
+8. ALTERACOES DESTE TERMO
+Este termo pode ser atualizado em versoes futuras do programa. A versao
+valida e a que acompanha a versao instalada.
+
+Duvidas e suporte: github.com/timtompel/TarginoLauncher

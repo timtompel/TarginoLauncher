@@ -67,7 +67,7 @@ class Uninstall {
    foreach(string rel in lines){
     if(rel==lines[0]||rel.StartsWith("version=")||rel=="Desinstalar.exe"||rel=="frontend.manifest")continue;
     if(Path.IsPathRooted(rel)||rel.Contains(":")||Array.IndexOf(rel.Split('\\'),"..")>=0)throw new IOException("Caminho invalido no manifesto.");
-    if(!(rel.StartsWith("src\\")||rel.StartsWith("Recursos\\Plataformas\\")||rel.StartsWith("Recursos\\Controles\\")||rel=="Recursos\\TarginoLauncher.ico"||rel=="TarginoLauncher-Recompilados.exe"||rel=="LEIA-ME.txt"||rel=="file-hashes.txt"||rel=="versao.json"))continue;
+    if(!(rel.StartsWith("src\\")||rel.StartsWith("Recursos\\Plataformas\\")||rel.StartsWith("Recursos\\Controles\\")||rel=="Recursos\\TarginoLauncher.ico"||rel=="Recursos\\logo-targinolauncher.png"||rel=="TERMO-DE-USO.txt"||rel=="TarginoLauncher-Recompilados.exe"||rel=="LEIA-ME.txt"||rel=="file-hashes.txt"||rel=="versao.json"))continue;
     string file=Path.GetFullPath(Path.Combine(root,rel));if(!file.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("Arquivo fora da instalacao.");
     for(var parent=new DirectoryInfo(Path.GetDirectoryName(file));parent!=null&&parent.FullName.Length>=root.Length;parent=parent.Parent){if(parent.Exists&&(parent.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Pasta com link nao permitida.");}
     if(File.Exists(file))File.Delete(file);
@@ -79,6 +79,13 @@ class Uninstall {
    string keyName="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TarginoLauncherRecompilados";
    bool own=false;using(var key=Registry.CurrentUser.OpenSubKey(keyName)){own=key!=null&&string.Equals((string)key.GetValue("InstallLocation"),root,StringComparison.OrdinalIgnoreCase);}
    if(own)Registry.CurrentUser.DeleteSubKeyTree(keyName);
+   // Registro unico: a entrada do instalador Inno para a mesma pasta
+   // tambem sai, para nao sobrar orfa nas Configuracoes do Windows.
+   try{
+    string innoKey="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{2178DA09-42BF-4F3E-9D6A-63894E7B41F8}_is1";
+    string location=null;using(var key=Registry.CurrentUser.OpenSubKey(innoKey)){if(key!=null)location=key.GetValue("InstallLocation") as string;}
+    if(location!=null&&string.Equals(location.TrimEnd('\\'),root,StringComparison.OrdinalIgnoreCase))Registry.CurrentUser.DeleteSubKeyTree(innoKey);
+   }catch{}
    CleanEmptyProgramFolders(root);
    MessageBox.Show("Frontend removido. Dados e backups foram mantidos.\r\n"+(removeGames?"Biblioteca enviada para a Lixeira.":"Jogos preservados.")+"\r\nO desinstalador e o manifesto permanecem para permitir reinstalacao.","TarginoLauncher");
   }catch(Exception e){MessageBox.Show(e.Message,"Nao foi possivel desinstalar",MessageBoxButtons.OK,MessageBoxIcon.Error);}

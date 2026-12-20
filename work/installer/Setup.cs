@@ -51,7 +51,11 @@ public class Setup : Form {
    if(Directory.Exists(Path.Combine(d.FullName,"Arquivismo"))&&Directory.Exists(Path.Combine(d.FullName,"Jogos")))throw new IOException("Escolha uma pasta fora da instalacao do Central original.");
   }
   string manifest=Path.Combine(full,"frontend.manifest");
-  if(Directory.Exists(full)&&Directory.GetFileSystemEntries(full).Length>0&&!File.Exists(manifest))throw new IOException("A pasta possui outros arquivos. Escolha uma pasta vazia ou uma instalacao feita por este instalador.");
+  // Pasta que sobrou de uma desinstalacao (dados preservados, manifesto
+  // removido pelo desinstalador Inno antigo) tambem e nossa: reinstalar
+  // nela volta com os dados.
+  bool leftover=Directory.Exists(Path.Combine(full,"Dados"))&&Directory.Exists(Path.Combine(full,"Biblioteca"))&&Directory.Exists(Path.Combine(full,"Cache"))&&Directory.Exists(Path.Combine(full,"Capas"));
+  if(Directory.Exists(full)&&Directory.GetFileSystemEntries(full).Length>0&&!File.Exists(manifest)&&!leftover)throw new IOException("A pasta possui outros arquivos. Escolha uma pasta vazia ou uma instalacao feita por este instalador.");
   if(File.Exists(manifest)&&File.ReadAllLines(manifest)[0]!=Marker)throw new IOException("A pasta nao pertence a este produto.");
   string file=Path.Combine(full,"Dados","launcher.lock");
   if(File.Exists(file)){using(var locked=new FileStream(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){} }
@@ -73,7 +77,7 @@ public class Setup : Form {
      string rel=entry.FullName.Replace('/','\\');
      if(rel.Length==0||rel.EndsWith("\\"))continue;
      if(Path.IsPathRooted(rel)||rel.Contains(":")||Array.IndexOf(rel.Split('\\'),"..")>=0||((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new IOException("Caminho invalido no pacote.");
-     if(!(rel.StartsWith("src\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Plataformas\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Controles\\",StringComparison.OrdinalIgnoreCase)||rel=="Recursos\\TarginoLauncher.ico"||rel=="TarginoLauncher-Recompilados.exe"||rel=="Desinstalar.exe"||rel=="LEIA-ME.txt"||rel=="frontend.manifest"||rel=="file-hashes.txt"||rel=="versao.json"))throw new IOException("Arquivo nao permitido no pacote.");
+     if(!(rel.StartsWith("src\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Plataformas\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Controles\\",StringComparison.OrdinalIgnoreCase)||rel=="Recursos\\TarginoLauncher.ico"||rel=="Recursos\\logo-targinolauncher.png"||rel=="TERMO-DE-USO.txt"||rel=="TarginoLauncher-Recompilados.exe"||rel=="Desinstalar.exe"||rel=="LEIA-ME.txt"||rel=="frontend.manifest"||rel=="file-hashes.txt"||rel=="versao.json"))throw new IOException("Arquivo nao permitido no pacote.");
      total+=entry.Length;if(total>64*1024*1024)throw new IOException("Pacote excede limite de tamanho.");
      string path=Path.Combine(stage,rel);Directory.CreateDirectory(Path.GetDirectoryName(path));entry.ExtractToFile(path);files.Add(rel);
     }
@@ -165,6 +169,14 @@ public class Setup : Form {
   using(var key=Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TarginoLauncherRecompilados")){
    key.SetValue("DisplayName",Product);key.SetValue("DisplayVersion",Version);key.SetValue("Publisher","Targino.SocialMedia");key.SetValue("InstallLocation",target);key.SetValue("DisplayIcon",exe);key.SetValue("UninstallString","\""+Path.Combine(target,"Desinstalar.exe")+"\"");key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
   }
+  // Registro unico: se o instalador Inno registrou a entrada dele para a
+  // mesma pasta, ela sai agora (versao velha/orfa). Falhar aqui nunca
+  // pode quebrar instalacao nem atualizacao automatica.
+  try{
+   string innoKey="Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{2178DA09-42BF-4F3E-9D6A-63894E7B41F8}_is1";
+   string location=null;using(var key=Registry.CurrentUser.OpenSubKey(innoKey)){if(key!=null)location=key.GetValue("InstallLocation") as string;}
+   if(location!=null&&string.Equals(location.TrimEnd('\\'),target.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))Registry.CurrentUser.DeleteSubKeyTree(innoKey);
+  }catch{}
  }
  [STAThread] static int Main(string[] args){
   bool testApply=args.Length==3&&args[0]=="--test-apply-update";

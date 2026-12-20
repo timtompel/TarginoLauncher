@@ -1,4 +1,4 @@
-param([string]$Workspace=(Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),[ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$')][string]$Version)
+param([switch]$PayloadOnly,[string]$Workspace=(Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),[ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-preview\.[1-9][0-9]*)?$')][string]$Version)
 $ErrorActionPreference='Stop'
 if(-not $Version){$Version=([IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\project.json'))|ConvertFrom-Json).version}
 if($Version -notmatch '^\d+\.\d+\.\d+(-preview\.[1-9][0-9]*)?$'){throw 'Versao do projeto invalida.'}
@@ -11,6 +11,12 @@ if(-not(Test-Path -LiteralPath $csc)){throw '.NET Framework Compiler x64 nao enc
 $manifest=Join-Path $PSScriptRoot 'app.manifest'
 $icon=Join-Path $Workspace 'work\distribution-assets\TarginoLauncher.ico'
 Copy-Item -LiteralPath $icon -Destination (Join-Path $payload 'Recursos\TarginoLauncher.ico')
+# Logo nova do cabecalho: versionada em base64 (o repositorio so aceita texto);
+# o build decodifica para PNG de verdade dentro do pacote.
+$logoB64=Join-Path $Workspace 'work\distribution-assets\logo-targinolauncher.png.b64'
+if(-not(Test-Path -LiteralPath $logoB64)){throw 'Logo nao encontrada: work\distribution-assets\logo-targinolauncher.png.b64'}
+[IO.File]::WriteAllBytes((Join-Path $payload 'Recursos\logo-targinolauncher.png'),[Convert]::FromBase64String([IO.File]::ReadAllText($logoB64)))
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'inno\TermoDeUso.txt') -Destination (Join-Path $payload 'TERMO-DE-USO.txt')
 New-Item -ItemType Directory -Force -Path (Join-Path $payload 'Recursos\Controles')|Out-Null
 Get-ChildItem -LiteralPath (Join-Path $Workspace 'work\distribution-assets\Controles') -File|Where-Object {$_.Extension -in @('.jpg','.txt')}|Copy-Item -Destination (Join-Path $payload 'Recursos\Controles')
 # Foto real do Xbox Series versionada em base64 (conector so aceita texto):
@@ -45,6 +51,7 @@ $relative+=@('frontend.manifest','file-hashes.txt')
 [IO.File]::WriteAllLines((Join-Path $payload 'frontend.manifest'),(@('TarginoLauncher.Recompilados',('version='+$version))+$relative),[Text.UTF8Encoding]::new($false))
 $hashes=@(Get-ChildItem -LiteralPath $payload -Recurse -File|Sort-Object FullName|ForEach-Object {(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash+'  '+$_.FullName.Substring($payload.Length+1)})
 [IO.File]::WriteAllLines((Join-Path $payload 'file-hashes.txt'),$hashes,[Text.UTF8Encoding]::new($false))
+if($PayloadOnly){Write-Output ('PAYLOAD='+$payload);Write-Output ('BUILD='+$build);return}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=Join-Path $build 'payload.zip';[IO.Compression.ZipFile]::CreateFromDirectory($payload,$zip)
 $avatar=Join-Path $Workspace 'work\distribution-assets\avatar.png'
