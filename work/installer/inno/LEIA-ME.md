@@ -29,7 +29,10 @@ refaz `file-hashes.txt` depois de trocar o ícone instalado pela logo nova.
 - Mesma pasta padrão do instalador atual
   (`%LOCALAPPDATA%\Programs\TarginoLauncher-Recompilados`), aceita outra
   pasta, mas recusa pasta dentro da instalação do Central Arquivista
-  original e pasta com arquivos de outra coisa.
+  original e pasta com arquivos de outra coisa. A pasta escolhida é
+  exatamente a pasta de instalação (`AppendDefaultDirName=no`): para
+  atualizar, escolha a pasta da instalação atual e ele instala por cima,
+  sem criar subpasta.
 - Logo nova no assistente, no ícone do setup, nos atalhos e no cabeçalho
   do launcher (`Recursos\logo-targinolauncher.png`, com retorno ao avatar
   antigo se o arquivo não existir).
@@ -49,9 +52,10 @@ refaz `file-hashes.txt` depois de trocar o ícone instalado pela logo nova.
       launcher e o cabeçalho mostra a logo nova.
 - [ ] Tentar pasta dentro do Central Arquivista original: precisa recusar.
 - [ ] Tentar pasta com arquivos de outra coisa: precisa recusar.
-- [ ] Instalar por cima da instalação atual (com backup antes): dados,
-      biblioteca, capas e configurações continuam iguais e o launcher abre
-      com os 623 jogos.
+- [ ] Instalar por cima da instalação atual (com backup antes), escolhendo
+      a pasta dela no assistente: instala naquela pasta mesmo, sem criar
+      subpasta `TarginoLauncher-Recompilados`; dados, biblioteca, capas e
+      configurações continuam iguais e o launcher abre com os 623 jogos.
 - [ ] Desinstalar pelo Windows: programa e atalhos somem, `Dados`,
       `Biblioteca`, `Capas` e `Cache` continuam na pasta.
 - [ ] Reinstalar depois de desinstalar: volta a funcionar com os dados.

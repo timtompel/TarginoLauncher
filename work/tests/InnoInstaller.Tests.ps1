@@ -7,7 +7,7 @@ foreach($file in @('TarginoLauncher.iss','Build-InnoSetup.ps1','TermoDeUso.txt',
     if(-not(Test-Path -LiteralPath (Join-Path $inno $file))){throw ('Arquivo do instalador Inno ausente: '+$file)}
 }
 $iss=[IO.File]::ReadAllText((Join-Path $inno 'TarginoLauncher.iss'))
-foreach($expected in @('LicenseFile=TermoDeUso.txt','WizardImageFile=WizardImage.bmp','SetupIconFile=SetupIcon.ico','PrivilegesRequired=lowest','postinstall','Excludes: "Dados\*,Biblioteca\*,Cache\*,Capas\*,BackupsFrontend\*"','uninsneveruninstall')){
+foreach($expected in @('LicenseFile=TermoDeUso.txt','WizardImageFile=WizardImage.bmp','SetupIconFile=SetupIcon.ico','PrivilegesRequired=lowest','AppendDefaultDirName=no','postinstall','Excludes: "Dados\*,Biblioteca\*,Cache\*,Capas\*,BackupsFrontend\*"','uninsneveruninstall')){
     if(-not $iss.Contains($expected)){throw ('TarginoLauncher.iss sem: '+$expected)}
 }
 $termo=[IO.File]::ReadAllText((Join-Path $inno 'TermoDeUso.txt'))

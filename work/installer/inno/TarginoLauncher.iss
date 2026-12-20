@@ -30,6 +30,10 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 ; Mesma pasta padrao do instalador atual (Setup.cs), sem administrador.
 DefaultDirName={localappdata}\Programs\TarginoLauncher-Recompilados
+; A pasta escolhida no assistente e exatamente a pasta de instalacao:
+; sem isto o Inno acrescenta "TarginoLauncher-Recompilados" ao caminho
+; navegado e instalar por cima da instalacao atual vira uma subpasta.
+AppendDefaultDirName=no
 DisableDirPage=no
 DirExistsWarning=no
 UsePreviousAppDir=yes
