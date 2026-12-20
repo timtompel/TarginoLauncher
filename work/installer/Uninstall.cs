@@ -67,7 +67,7 @@ class Uninstall {
    foreach(string rel in lines){
     if(rel==lines[0]||rel.StartsWith("version=")||rel=="Desinstalar.exe"||rel=="frontend.manifest")continue;
     if(Path.IsPathRooted(rel)||rel.Contains(":")||Array.IndexOf(rel.Split('\\'),"..")>=0)throw new IOException("Caminho invalido no manifesto.");
-    if(!(rel.StartsWith("src\\")||rel.StartsWith("Recursos\\Plataformas\\")||rel.StartsWith("Recursos\\Controles\\")||rel=="Recursos\\TarginoLauncher.ico"||rel=="TarginoLauncher-Recompilados.exe"||rel=="LEIA-ME.txt"||rel=="file-hashes.txt"||rel=="versao.json"))continue;
+    if(!(rel.StartsWith("src\\")||rel.StartsWith("Recursos\\Plataformas\\")||rel.StartsWith("Recursos\\Controles\\")||rel=="Recursos\\TarginoLauncher.ico"||rel=="Recursos\\logo-targinolauncher.png"||rel=="TERMO-DE-USO.txt"||rel=="TarginoLauncher-Recompilados.exe"||rel=="LEIA-ME.txt"||rel=="file-hashes.txt"||rel=="versao.json"))continue;
     string file=Path.GetFullPath(Path.Combine(root,rel));if(!file.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))throw new IOException("Arquivo fora da instalacao.");
     for(var parent=new DirectoryInfo(Path.GetDirectoryName(file));parent!=null&&parent.FullName.Length>=root.Length;parent=parent.Parent){if(parent.Exists&&(parent.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Pasta com link nao permitida.");}
     if(File.Exists(file))File.Delete(file);

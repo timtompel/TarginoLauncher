@@ -1,0 +1,59 @@
+# Instalador Inno Setup — TarginoLauncher
+
+Mesmo procedimento do TarginoRetroStation: embalagem profissional sem
+trocar o programa por dentro. O instalador atual (`Setup.cs` + Bootstrap)
+continua existindo como reserva até este passar no checklist abaixo, no
+PC do autor. Nenhuma release sai só por causa deste instalador.
+
+## Como gerar
+
+1. Instale o Inno Setup 6: https://jrsoftware.org/isdl.php
+2. Tenha os recursos de distribuição em `work/distribution-assets`
+   (extraídos do `Fontes.zip` da release, como no build atual) e a chave
+   pública em `work/src/UpdatePublicKey.xml`.
+3. Na raiz do projeto, rode no PowerShell:
+   `powershell -ExecutionPolicy Bypass -File work\installer\inno\Build-InnoSetup.ps1`
+4. Sai em `outputs\TarginoLauncher-Recompilados-<versao>-SetupInno.exe`.
+
+O build reaproveita o payload do `Build-Distribution.ps1` (`-PayloadOnly`),
+decodifica a logo nova de `work/distribution-assets/logo-targinolauncher.png.b64`
+(o repositório só aceita texto; o PNG de verdade nasce no build), gera o
+ícone do setup e a arte do assistente (fundo branco, logo centralizada) e
+refaz `file-hashes.txt` depois de trocar o ícone instalado pela logo nova.
+
+## O que ele faz
+
+- Assistente em português (inglês como alternativa), sem pedir administrador.
+- Página de Termo de Uso (`TermoDeUso.txt`) para aceitar antes de continuar;
+  o mesmo termo é instalado como `TERMO-DE-USO.txt`.
+- Mesma pasta padrão do instalador atual
+  (`%LOCALAPPDATA%\Programs\TarginoLauncher-Recompilados`), aceita outra
+  pasta, mas recusa pasta dentro da instalação do Central Arquivista
+  original e pasta com arquivos de outra coisa.
+- Logo nova no assistente, no ícone do setup, nos atalhos e no cabeçalho
+  do launcher (`Recursos\logo-targinolauncher.png`, com retorno ao avatar
+  antigo se o arquivo não existir).
+- Atalho opcional na Área de Trabalho, atalho no Menu Iniciar e
+  `Abrir Launcher` na pasta; página final com opção de abrir o launcher.
+- Desinstalador nas Configurações do Windows.
+- **Preserva dados de quem já usa:** `Dados`, `Biblioteca`, `Cache`,
+  `Capas` e `BackupsFrontend` não são sobrescritos na instalação por cima
+  nem apagados na desinstalação. Desinstalar remove o programa e os
+  atalhos e deixa dados e jogos na pasta.
+
+## Checklist de teste no PC do autor (antes de qualquer release)
+
+- [ ] Gerar o SetupInno e conferir nome/versão do arquivo gerado.
+- [ ] Instalar numa pasta de teste vazia, sem administrador: termo de uso
+      aparece, logo no assistente, atalhos criados, página final abre o
+      launcher e o cabeçalho mostra a logo nova.
+- [ ] Tentar pasta dentro do Central Arquivista original: precisa recusar.
+- [ ] Tentar pasta com arquivos de outra coisa: precisa recusar.
+- [ ] Instalar por cima da instalação atual (com backup antes): dados,
+      biblioteca, capas e configurações continuam iguais e o launcher abre
+      com os 623 jogos.
+- [ ] Desinstalar pelo Windows: programa e atalhos somem, `Dados`,
+      `Biblioteca`, `Capas` e `Cache` continuam na pasta.
+- [ ] Reinstalar depois de desinstalar: volta a funcionar com os dados.
+- [ ] Conferir o aviso do SmartScreen/antivírus e anotar o comportamento
+      (instalador sem assinatura digital de editor, como o atual).

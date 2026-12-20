@@ -1,4 +1,4 @@
-. (Join-Path $PSScriptRoot 'GameRemoval.ps1')
+﻿. (Join-Path $PSScriptRoot 'GameRemoval.ps1')
 function Show-LauncherAbout {
     $about=New-Object Windows.Window;$about.Title='Sobre o TarginoLauncher';$about.Width=540;$about.SizeToContent='Height';$about.MaxHeight=650;$about.WindowStartupLocation='CenterOwner';$about.ResizeMode='NoResize';$about.Background='#1B2428';$about.Foreground='White';$about.FontFamily='Segoe UI'
     if(-not $Verify){$about.Owner=$window}
@@ -15,7 +15,16 @@ function Show-LauncherAbout {
         [Windows.Media.RenderOptions]::SetBitmapScalingMode($avatar,[Windows.Media.BitmapScalingMode]::HighQuality)
         [void]$brand.Children.Add($avatar)
     }
-    $heading=New-Object Windows.Controls.TextBlock;$heading.Text='TarginoLauncher';$heading.FontSize=25;$heading.FontWeight='SemiBold';$heading.VerticalAlignment='Center';[void]$brand.Children.Add($heading);[void]$panel.Children.Add($brand)
+    $logoPath=Join-Path $script:AppRoot 'Recursos\logo-targinolauncher.png'
+    if(Test-Path -LiteralPath $logoPath){
+        $brand.Children.Clear()
+        $logoImage=New-Object Windows.Controls.Image;$logoImage.Source=[Windows.Media.Imaging.BitmapFrame]::Create([Uri]$logoPath);$logoImage.Height=84;$logoImage.Stretch='Uniform';$logoImage.HorizontalAlignment='Left'
+        [Windows.Media.RenderOptions]::SetBitmapScalingMode($logoImage,[Windows.Media.BitmapScalingMode]::HighQuality)
+        [void]$brand.Children.Add($logoImage)
+    }else{
+        $heading=New-Object Windows.Controls.TextBlock;$heading.Text='TarginoLauncher';$heading.FontSize=25;$heading.FontWeight='SemiBold';$heading.VerticalAlignment='Center';[void]$brand.Children.Add($heading)
+    }
+    [void]$panel.Children.Add($brand)
     $version='nao informada';$channel='nao informado'
     $versionFile=Join-Path $script:AppRoot 'versao.json'
     if(Test-Path -LiteralPath $versionFile){try{$release=Read-CentralJson $versionFile;$version=[string]$release.version;if($release.PSObject.Properties['channel']){$channel=[string]$release.channel}}catch{$version='indisponivel'}}
@@ -149,15 +158,24 @@ function Update-CompactStatus {
 $cleanTimer.Add_Tick({Update-CompactStatus})
 $cleanTimer.Start();$window.Add_Closed({$cleanTimer.Stop()})
 $iconPath=Join-Path $script:AppRoot 'Recursos\TarginoLauncher.ico'
-if(Test-Path -LiteralPath $iconPath){
-    $window.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([Uri]$iconPath)
+$headerLogoPath=Join-Path $script:AppRoot 'Recursos\logo-targinolauncher.png'
+if((Test-Path -LiteralPath $iconPath) -or (Test-Path -LiteralPath $headerLogoPath)){
+    if(Test-Path -LiteralPath $iconPath){$window.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([Uri]$iconPath)}
     $brand=$window.FindName('ClockTime');while($brand.Parent -ne $window.Content){$brand=$brand.Parent}
     $brandGrid=$brand.Child;$brandText=$brandGrid.Children[0]
     [void]$brandGrid.Children.Remove($brandText)
     $brandRow=New-Object Windows.Controls.StackPanel;$brandRow.Orientation='Horizontal';$brandRow.VerticalAlignment='Center'
-    $brandFrames=[Windows.Media.Imaging.BitmapDecoder]::Create([Uri]$iconPath,[Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
-    $brandAvatar=New-Object Windows.Controls.Image;$brandAvatar.Source=($brandFrames.Frames|Sort-Object PixelWidth -Descending|Select-Object -First 1);$brandAvatar.Width=62;$brandAvatar.Height=62;$brandAvatar.Stretch='Uniform';$brandAvatar.Margin='0,0,14,0'
-    [void]$brandRow.Children.Add($brandAvatar);[void]$brandRow.Children.Add($brandText);[void]$brandGrid.Children.Add($brandRow)
+    $logoPath=Join-Path $script:AppRoot 'Recursos\logo-targinolauncher.png'
+    if(Test-Path -LiteralPath $logoPath){
+        $brandLogo=New-Object Windows.Controls.Image;$brandLogo.Source=[Windows.Media.Imaging.BitmapFrame]::Create([Uri]$logoPath);$brandLogo.Height=70;$brandLogo.Stretch='Uniform';$brandLogo.VerticalAlignment='Center'
+        [Windows.Media.RenderOptions]::SetBitmapScalingMode($brandLogo,[Windows.Media.BitmapScalingMode]::HighQuality)
+        [void]$brandRow.Children.Add($brandLogo)
+    }else{
+        $brandFrames=[Windows.Media.Imaging.BitmapDecoder]::Create([Uri]$iconPath,[Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+        $brandAvatar=New-Object Windows.Controls.Image;$brandAvatar.Source=($brandFrames.Frames|Sort-Object PixelWidth -Descending|Select-Object -First 1);$brandAvatar.Width=62;$brandAvatar.Height=62;$brandAvatar.Stretch='Uniform';$brandAvatar.Margin='0,0,14,0'
+        [void]$brandRow.Children.Add($brandAvatar);[void]$brandRow.Children.Add($brandText)
+    }
+    [void]$brandGrid.Children.Add($brandRow)
 }
 $InputHint.Visibility='Collapsed'
 $footer=New-Object Windows.Controls.Border;$footer.Background='#172520';$footer.BorderBrush='#526258';$footer.BorderThickness='0,1,0,0';$footer.Padding='20,10'

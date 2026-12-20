@@ -73,7 +73,7 @@ public class Setup : Form {
      string rel=entry.FullName.Replace('/','\\');
      if(rel.Length==0||rel.EndsWith("\\"))continue;
      if(Path.IsPathRooted(rel)||rel.Contains(":")||Array.IndexOf(rel.Split('\\'),"..")>=0||((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new IOException("Caminho invalido no pacote.");
-     if(!(rel.StartsWith("src\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Plataformas\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Controles\\",StringComparison.OrdinalIgnoreCase)||rel=="Recursos\\TarginoLauncher.ico"||rel=="TarginoLauncher-Recompilados.exe"||rel=="Desinstalar.exe"||rel=="LEIA-ME.txt"||rel=="frontend.manifest"||rel=="file-hashes.txt"||rel=="versao.json"))throw new IOException("Arquivo nao permitido no pacote.");
+     if(!(rel.StartsWith("src\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Plataformas\\",StringComparison.OrdinalIgnoreCase)||rel.StartsWith("Recursos\\Controles\\",StringComparison.OrdinalIgnoreCase)||rel=="Recursos\\TarginoLauncher.ico"||rel=="Recursos\\logo-targinolauncher.png"||rel=="TERMO-DE-USO.txt"||rel=="TarginoLauncher-Recompilados.exe"||rel=="Desinstalar.exe"||rel=="LEIA-ME.txt"||rel=="frontend.manifest"||rel=="file-hashes.txt"||rel=="versao.json"))throw new IOException("Arquivo nao permitido no pacote.");
      total+=entry.Length;if(total>64*1024*1024)throw new IOException("Pacote excede limite de tamanho.");
      string path=Path.Combine(stage,rel);Directory.CreateDirectory(Path.GetDirectoryName(path));entry.ExtractToFile(path);files.Add(rel);
     }
