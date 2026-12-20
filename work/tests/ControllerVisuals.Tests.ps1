@@ -59,6 +59,14 @@ $state.Buttons=3;Update-ControlMappingCapture $dialog.Tag $state
 if($capture.fields.Confirm.Text -ne '4'){throw 'Capturou multiplos botoes.'}
 $capture.target=$null
 if($capture.cards.Count -ne 8 -or $capture.fields.Count -ne 8){throw 'Cartoes de acao incompletos.'}
+# Layout: janela cabe os 8 cartoes, linhas do topo/rodape fixas (Auto) e
+# corpo elastico; rodape com altura normal, sem blocos gigantes.
+if([Windows.SystemParameters]::WorkArea.Width -ge 1120 -and ($dialog.Width -lt 1040 -or $dialog.Height -lt 780)){throw 'Janela de controle pequena demais para os 8 cartoes.'}
+$rootGrid=$dialog.Content
+if($rootGrid.RowDefinitions.Count -ne 3 -or -not $rootGrid.RowDefinitions[0].Height.IsAuto -or -not $rootGrid.RowDefinitions[1].Height.IsStar -or -not $rootGrid.RowDefinitions[2].Height.IsAuto){throw 'Linhas do layout nao sao Auto/Star/Auto.'}
+$footerGrid=@($rootGrid.Children | Where-Object {[Windows.Controls.Grid]::GetRow($_) -eq 2})[0]
+if($footerGrid.Height -ne 48){throw 'Rodape sem altura fixa de 48.'}
+foreach($button in @($footerGrid.Children | Where-Object {$_ -is [Windows.Controls.Button]})){if($button.Height -ne 48){throw 'Botao do rodape sem altura fixa de 48.'}}
 $inputText=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\src\Input.ps1'))
 if(-not $inputText.Contains('Restaurar padrao') -or -not $inputText.Contains('Salvar controle')){throw 'Rodape da tela de controle incompleto.'}
 if(-not $dialog.Tag.status.Text -or $dialog.Tag.ContainsKey('selector')){throw 'Preview nao inicializou ou ainda possui seletor.'}

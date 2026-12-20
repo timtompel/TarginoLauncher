@@ -33,27 +33,27 @@ function New-ControllerIllustration([string]$Style) {
     # para a foto antiga do estilo, sem quebrar a tela.
     $xboxPath=Join-Path $script:AppRoot 'Recursos\Controles\XboxSeries.png'
     if($Style -in @('Xbox','Generic') -and (Test-Path -LiteralPath $xboxPath)){
-        $card=New-Object Windows.Controls.Border;$card.CornerRadius='14';$card.Padding='12';$card.Margin='0,0,0,8'
+        $card=New-Object Windows.Controls.Border;$card.CornerRadius='14';$card.Padding='14';$card.Margin='0,0,0,8'
         $card.BorderBrush='#274A36';$card.BorderThickness='1'
         $stage=New-Object Windows.Media.RadialGradientBrush
         $stage.Center=[Windows.Point]::new(0.5,0.4);$stage.GradientOrigin=[Windows.Point]::new(0.5,0.4);$stage.RadiusX=0.75;$stage.RadiusY=0.75
-        foreach($stop in @(@(0.0,'#21422F'),@(0.62,'#101F17'),@(1.0,'#0C1711'))){
+        foreach($stop in @(@(0.0,'#2E5F42'),@(0.62,'#16281D'),@(1.0,'#0E1A13'))){
             $gradientStop=New-Object Windows.Media.GradientStop
             $gradientStop.Color=[Windows.Media.ColorConverter]::ConvertFromString($stop[1]);$gradientStop.Offset=[double]$stop[0]
             [void]$stage.GradientStops.Add($gradientStop)
         }
         $card.Background=$stage
-        $grid=New-Object Windows.Controls.Grid;$grid.Width=356;$grid.Height=243;$grid.HorizontalAlignment='Center'
-        $image=New-Object Windows.Controls.Image;$image.Width=356;$image.Height=243;$image.Stretch='Uniform'
-        $image.Source=New-ControllerBitmap $xboxPath 712
+        $grid=New-Object Windows.Controls.Grid;$grid.Width=392;$grid.Height=268;$grid.HorizontalAlignment='Center'
+        $image=New-Object Windows.Controls.Image;$image.Width=392;$image.Height=268;$image.Stretch='Uniform'
+        $image.Source=New-ControllerBitmap $xboxPath 784
         $shadow=New-Object Windows.Media.Effects.DropShadowEffect;$shadow.BlurRadius=22;$shadow.ShadowDepth=10;$shadow.Opacity=0.55;$image.Effect=$shadow
         [void]$grid.Children.Add($image)
-        $canvas=New-Object Windows.Controls.Canvas;$canvas.Width=356;$canvas.Height=243
+        $canvas=New-Object Windows.Controls.Canvas;$canvas.Width=392;$canvas.Height=268
         $ring=New-Object Windows.Shapes.Ellipse;$ring.Stroke='#35D465';$ring.StrokeThickness=3;$ring.Fill='#2235D465';$ring.Visibility='Collapsed'
         $glow=New-Object Windows.Media.Effects.DropShadowEffect;$glow.Color=[Windows.Media.ColorConverter]::ConvertFromString('#35D465');$glow.BlurRadius=16;$glow.ShadowDepth=0;$glow.Opacity=0.9;$ring.Effect=$glow
         [void]$canvas.Children.Add($ring);[void]$grid.Children.Add($canvas)
         $card.Child=$grid
-        $card.Tag=@{photo='XboxSeries';ring=$ring;canvasWidth=356.0;canvasHeight=243.0;image=$image}
+        $card.Tag=@{photo='XboxSeries';ring=$ring;canvasWidth=392.0;canvasHeight=268.0;image=$image}
         $pulse=New-Object Windows.Media.Animation.DoubleAnimation
         $pulse.From=1.0;$pulse.To=0.35;$pulse.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(550))
         $pulse.AutoReverse=$true;$pulse.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::Forever
@@ -113,14 +113,14 @@ function Update-ControllerPreview($Dialog) {
         $art=New-ControllerIllustration $style;$ui.image.Content=$art;$ui.current=$style
         $ui.photo=$art.Tag.photo;$ui.ring=$art.Tag.ring;$ui.canvasWidth=$art.Tag.canvasWidth;$ui.canvasHeight=$art.Tag.canvasHeight
     }
-    $ui.image.Opacity=if($connected){1.0}else{0.55}
+    $ui.image.Opacity=if($connected){1.0}else{0.88}
     $pressed=@();for($button=0;$button -lt $(if($state.Kind -eq 'XInput'){16}else{32});$button++){if(($state.Buttons -band ([uint32]1 -shl $button)) -ne 0){$pressed+=($button+1)}}
     $ui.buttons.Text=if($connected){'Botoes (indices do driver): '+$(if($pressed.Count){$pressed -join ', '}else{'nenhum'})+' | Direcional: '+$(if($state.Direction){$state.Direction}else{'neutro'})}else{''}
     Update-ControllerRing $Dialog
 }
 function Add-ControllerPreview($Dialog,$Panel,$HeaderPanel) {
     $ui=@{current='';photo='';ring=$null;canvasWidth=0.0;canvasHeight=0.0}
-    $pill=New-Object Windows.Controls.Border;$pill.Background='#173325';$pill.BorderBrush='#2C5A3E';$pill.BorderThickness='1';$pill.CornerRadius='999';$pill.Padding='12,7,12,7';$pill.VerticalAlignment='Center'
+    $pill=New-Object Windows.Controls.Border;$pill.Background='#173325';$pill.BorderBrush='#2C5A3E';$pill.BorderThickness='1';$pill.CornerRadius='16';$pill.Padding='12,7,12,7';$pill.VerticalAlignment='Top';$pill.HorizontalAlignment='Right'
     $pillRow=New-Object Windows.Controls.StackPanel;$pillRow.Orientation='Horizontal'
     $ui.statusDot=New-Object Windows.Shapes.Ellipse;$ui.statusDot.Width=9;$ui.statusDot.Height=9;$ui.statusDot.Fill='#5A6B60';$ui.statusDot.VerticalAlignment='Center'
     $glow=New-Object Windows.Media.Effects.DropShadowEffect;$glow.Color=[Windows.Media.ColorConverter]::ConvertFromString('#35D465');$glow.BlurRadius=10;$glow.ShadowDepth=0;$glow.Opacity=0.8;$ui.statusDot.Effect=$glow

@@ -208,15 +208,17 @@ function Show-ControlSearch {
     if($Games.SelectedItem){[void]$Games.SelectedItem.Focus()}
 }
 function Show-ControlSettings {
-    $dialog=New-Object Windows.Window;$dialog.Title='Controle do launcher';if(-not $Verify){$dialog.Owner=$window};$dialog.Width=980;$dialog.Height=700;$dialog.MinWidth=880;$dialog.MinHeight=600;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#0B1512';$dialog.Foreground='#EEF6F0';$dialog.FontFamily='Segoe UI'
+    $dialog=New-Object Windows.Window;$dialog.Title='Controle do launcher';if(-not $Verify){$dialog.Owner=$window};$workArea=[Windows.SystemParameters]::WorkArea;$dialog.Width=[Math]::Min(1080,[Math]::Max(900,$workArea.Width-40));$dialog.Height=[Math]::Min(800,[Math]::Max(640,$workArea.Height-40));$dialog.MinWidth=900;$dialog.MinHeight=620;$dialog.ResizeMode='CanResizeWithGrip';$dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#0B1512';$dialog.Foreground='#EEF6F0';$dialog.FontFamily='Segoe UI'
     Enable-ModalKeyboard $dialog
-    $root=New-Object Windows.Controls.Grid;$root.Margin='20'
-    [void]$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition))
+    $root=New-Object Windows.Controls.Grid;$root.Margin='18'
+    # Linhas fixas no topo/rodape e corpo elastico: sem isso o padrao
+    # (todas proporcionais) estica cabecalho e botoes do rodape.
+    $headerRow=New-Object Windows.Controls.RowDefinition;$headerRow.Height=[Windows.GridLength]::Auto;[void]$root.RowDefinitions.Add($headerRow)
     $bodyRow=New-Object Windows.Controls.RowDefinition;$bodyRow.Height=[Windows.GridLength]::new(1,[Windows.GridUnitType]::Star);[void]$root.RowDefinitions.Add($bodyRow)
-    [void]$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition))
+    $footerRow=New-Object Windows.Controls.RowDefinition;$footerRow.Height=[Windows.GridLength]::Auto;[void]$root.RowDefinitions.Add($footerRow)
     # Topo: titulo, instrucao e pilula de status (preenchida pela previa).
-    $header=New-Object Windows.Controls.DockPanel;$header.Margin='0,0,0,14'
-    $headerStatus=New-Object Windows.Controls.StackPanel;$headerStatus.VerticalAlignment='Center'
+    $header=New-Object Windows.Controls.DockPanel;$header.Margin='0,0,0,12';$header.VerticalAlignment='Top'
+    $headerStatus=New-Object Windows.Controls.StackPanel;$headerStatus.VerticalAlignment='Top';$headerStatus.Margin='0,2,0,0'
     [Windows.Controls.DockPanel]::SetDock($headerStatus,'Right');[void]$header.Children.Add($headerStatus)
     $headerText=New-Object Windows.Controls.StackPanel
     $title=New-Object Windows.Controls.TextBlock;$title.Text='Controle do launcher';$title.FontSize=21;$title.FontWeight='SemiBold';[void]$headerText.Children.Add($title)
@@ -224,9 +226,9 @@ function Show-ControlSettings {
     [void]$header.Children.Add($headerText);[void]$root.Children.Add($header)
     # Corpo: foto com anel a esquerda, cartoes de acao a direita.
     $layout=New-Object Windows.Controls.Grid
-    $column=New-Object Windows.Controls.ColumnDefinition;$column.Width=[Windows.GridLength]::new(400);[void]$layout.ColumnDefinitions.Add($column)
+    $column=New-Object Windows.Controls.ColumnDefinition;$column.Width=[Windows.GridLength]::new(438);[void]$layout.ColumnDefinitions.Add($column)
     [void]$layout.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
-    $previewPanel=New-Object Windows.Controls.StackPanel;$previewPanel.Margin='0,0,18,0';[void]$layout.Children.Add($previewPanel)
+    $previewPanel=New-Object Windows.Controls.StackPanel;$previewPanel.Margin='0,0,18,0';$previewPanel.VerticalAlignment='Center';[void]$layout.Children.Add($previewPanel)
     Add-ControllerPreview $dialog $previewPanel $headerStatus
     $help=New-Object Windows.Controls.TextBlock;$help.Text='Selecione uma acao ao lado. O botao correspondente acende na foto.';$help.TextWrapping='Wrap';$help.FontSize=12.5;$help.Foreground='#9FC3AB';$help.Margin='0,10,0,0';[void]$previewPanel.Children.Add($help)
     $panel=New-Object Windows.Controls.StackPanel
@@ -235,7 +237,7 @@ function Show-ControlSettings {
     $dialog.Tag.capture=$capture
     foreach($visual in Get-ControllerActionVisuals){
         $key=[string]$visual.Key
-        $card=New-Object Windows.Controls.Border;$card.Background='#132219';$card.BorderBrush='#244434';$card.BorderThickness='1';$card.CornerRadius='11';$card.Padding='12,9,12,9';$card.Margin='0,0,0,7';$card.Cursor='Hand'
+        $card=New-Object Windows.Controls.Border;$card.Background='#132219';$card.BorderBrush='#244434';$card.BorderThickness='1';$card.CornerRadius='11';$card.Padding='12,10,12,10';$card.Margin='0,0,0,7';$card.Cursor='Hand'
         $cardGrid=New-Object Windows.Controls.Grid
         $chipColumn=New-Object Windows.Controls.ColumnDefinition;$chipColumn.Width=[Windows.GridLength]::new(46);[void]$cardGrid.ColumnDefinitions.Add($chipColumn)
         [void]$cardGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
@@ -267,23 +269,23 @@ function Show-ControlSettings {
             if($capture.target -eq $sender){$capture.target=$null;$capture.armed=$false;$card.BorderBrush='#244434';$card.Background='#132219';Update-ControllerRing $dialog}
         }.GetNewClosure())
     }
-    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel;$scroll.VerticalScrollBarVisibility='Auto'
+    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel;$scroll.VerticalScrollBarVisibility='Auto';$scroll.HorizontalScrollBarVisibility='Disabled';$scroll.Padding='0,0,4,0'
     [Windows.Controls.Grid]::SetColumn($scroll,1);[void]$layout.Children.Add($scroll)
     [Windows.Controls.Grid]::SetRow($layout,1);[void]$root.Children.Add($layout)
     # Rodape: erro, restaurar padrao e salvar.
-    $footer=New-Object Windows.Controls.Grid;$footer.Margin='0,14,0,0'
+    $footer=New-Object Windows.Controls.Grid;$footer.Margin='0,12,0,0';$footer.Height=48
     [void]$footer.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
     $restoreColumn=New-Object Windows.Controls.ColumnDefinition;$restoreColumn.Width=[Windows.GridLength]::new(180);[void]$footer.ColumnDefinitions.Add($restoreColumn)
     $saveColumn=New-Object Windows.Controls.ColumnDefinition;$saveColumn.Width=[Windows.GridLength]::new(220);[void]$footer.ColumnDefinitions.Add($saveColumn)
     $errorLabel=New-Object Windows.Controls.TextBlock;$errorLabel.Foreground='LightSalmon';$errorLabel.TextWrapping='Wrap';$errorLabel.VerticalAlignment='Center';$errorLabel.Margin='0,0,12,0';[void]$footer.Children.Add($errorLabel)
-    $restore=New-Object Windows.Controls.Button;$restore.Content='Restaurar padrao';$restore.Padding='12,10';$restore.Margin='0,0,10,0';$restore.Background='#1A2B21';$restore.Foreground='#CFE8D6';$restore.BorderBrush='#2C5A3E'
+    $restore=New-Object Windows.Controls.Button;$restore.Content='Restaurar padrao';$restore.Height=48;$restore.Padding='12,0';$restore.Margin='0,0,10,0';$restore.VerticalAlignment='Center';$restore.FontSize=14;$restore.Background='#1A2B21';$restore.Foreground='#CFE8D6';$restore.BorderBrush='#2C5A3E'
     $restore.Add_Click({
         $defaults=@{Confirm=3;Back=2;Details=4;Platforms=1;PageLeft=5;PageRight=6;Actions=9;Start=10}
         foreach($key in $defaults.Keys){$fields[$key].Text=[string]$defaults[$key]}
         $errorLabel.Text='';$help.Text='Padrao restaurado. Clique em Salvar controle para aplicar.'
     }.GetNewClosure())
     [Windows.Controls.Grid]::SetColumn($restore,1);[void]$footer.Children.Add($restore)
-    $save=New-Object Windows.Controls.Button;$save.Content='Salvar controle';$save.Padding='12,10';$save.Background='#22A34A';$save.Foreground='White';$save.FontWeight='SemiBold';$save.BorderBrush='#22A34A'
+    $save=New-Object Windows.Controls.Button;$save.Content='Salvar controle';$save.Height=48;$save.Padding='12,0';$save.VerticalAlignment='Center';$save.FontSize=14;$save.Background='#22A34A';$save.Foreground='White';$save.FontWeight='SemiBold';$save.BorderBrush='#22A34A'
     $save.Add_Click({try{
         $map=@{};foreach($key in $fields.Keys){$number=0;if(-not [int]::TryParse($fields[$key].Text,[ref]$number) -or $number -lt 1 -or $number -gt 32){throw 'Use numeros de 1 a 32.'};$map[$key]=$number}
         if(@($map.Values|Sort-Object -Unique).Count -ne $map.Count){throw 'Cada acao precisa de um botao diferente.'}
