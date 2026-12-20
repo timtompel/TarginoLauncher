@@ -7,7 +7,7 @@ foreach($control in @($Details,$UpdateButton,$GraphicsButton,$editButton)){if($c
 if($settings.Content -ne 'Configuracoes' -or $Reload.Visibility -ne 'Collapsed' -or $connectButton.Visibility -ne 'Collapsed'){throw 'Cabecalho nao organizado.'}
 if($frontendBar.Visibility -ne 'Collapsed' -or $baseUpdateBar.Visibility -ne 'Collapsed'){throw 'Barras redundantes ainda visiveis.'}
 $launch=Get-OfficialBaseLaunchInfo $script:GamesRoot
-if($launch.info.WorkingDirectory -ne $script:GamesRoot -or $launch.info.Arguments -notlike '*Arquivismo\Launcher.ps1*'){throw 'Integracao nao aponta para o programa oficial.'}
+if($launch.info.WorkingDirectory -ne $script:GamesRoot -or ($launch.info.FileName -notlike '*Central Arquivista.exe' -and $launch.info.Arguments -notlike '*Arquivismo\Launcher.ps1*')){throw 'Integracao nao aponta para o programa oficial.'}
 if($script:OfficialBaseUpdate){throw 'Teste nao deve executar o Central original.'}
 # Regressao: titulo do menu nao pode sombrear o TextBlock global de titulo do jogo.
 $commandInfo=Get-Command Show-LauncherActionList

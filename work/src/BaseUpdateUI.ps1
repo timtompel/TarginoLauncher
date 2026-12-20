@@ -5,10 +5,15 @@ function Get-OfficialBaseLaunchInfo([string]$Root){
     $url=$null
     if(-not [Uri]::TryCreate($context.url,[UriKind]::Absolute,[ref]$url) -or $url.Scheme -ne 'https' -or $url.UserInfo){throw 'Endereco de atualizacao da base invalido.'}
     $rootPath=[IO.Path]::GetFullPath($Root)
-    $scriptPath=Join-Path $rootPath 'Arquivismo\Launcher.ps1'
     $info=New-Object Diagnostics.ProcessStartInfo
-    $info.FileName=Join-Path $PSHOME 'powershell.exe'
-    $info.Arguments='-NoProfile -STA -ExecutionPolicy Bypass -File "'+$scriptPath+'"'
+    if($context.programKind -eq 'exe'){
+        $info.FileName=Join-Path $rootPath 'Central Arquivista.exe'
+        $info.Arguments=''
+    }else{
+        $scriptPath=Join-Path $rootPath 'Arquivismo\Launcher.ps1'
+        $info.FileName=Join-Path $PSHOME 'powershell.exe'
+        $info.Arguments='-NoProfile -STA -ExecutionPolicy Bypass -File "'+$scriptPath+'"'
+    }
     $info.WorkingDirectory=$rootPath;$info.UseShellExecute=$false;$info.CreateNoWindow=$true
     [pscustomobject]@{info=$info;marker=$context.marker;url=$context.url;root=$rootPath}
 }
