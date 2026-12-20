@@ -7,7 +7,7 @@
 ; de arquivos (stage) e chama o ISCC passando StageDir e MyAppVersion.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.12"
+  #define MyAppVersion "0.1.13"
 #endif
 #ifndef StageDir
   #error Compile pelo Build-InnoSetup.ps1 (StageDir nao definido)
