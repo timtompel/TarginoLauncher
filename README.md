@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/targinolauncher-banner.svg" alt="TarginoLauncher — Jogos Recompilados Arquivista.exe" width="900"></p>
+
 # TarginoLauncher
 
 ### Recompilados by Central Arquivista
