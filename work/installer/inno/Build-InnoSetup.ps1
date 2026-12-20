@@ -35,14 +35,30 @@ if(-not(Test-Path -LiteralPath $logoPng)){throw 'Payload sem a logo nova (Recurs
 Add-Type -AssemblyName System.Drawing
 $logo=[Drawing.Image]::FromFile($logoPng)
 try{
-    # Icone novo (logo sobre fundo transparente), formato ICO com PNG embutido.
+    # Esfera TR: recorte quadrado da esquerda da logo (1266x414: esfera em
+    # x=10..400, y=12..402) com mascara circular, para nao pegar a placa
+    # escura que fica atras dela. Sem redesenho, so recorte da arte original.
+    $sphereSide=[int]($logo.Height*390/414)
+    $sphereX=[int]($logo.Width*10/1266);$sphereY=[int]($logo.Height*12/414)
+    $sphere=New-Object Drawing.Bitmap($sphereSide,$sphereSide)
+    $g=[Drawing.Graphics]::FromImage($sphere)
+    $g.Clear([Drawing.Color]::Transparent)
+    $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $inset=[int]($sphereSide*2/390)
+    $clip=New-Object Drawing.Drawing2D.GraphicsPath
+    $clip.AddEllipse($inset,$inset,($sphereSide-2*$inset),($sphereSide-2*$inset))
+    $g.SetClip($clip)
+    $g.DrawImage($logo,(New-Object Drawing.Rectangle(0,0,$sphereSide,$sphereSide)),(New-Object Drawing.Rectangle($sphereX,$sphereY,$sphereSide,$sphereSide)),[Drawing.GraphicsUnit]::Pixel)
+    $clip.Dispose();$g.Dispose()
+
+    # Icone novo: so a esfera, preenchendo o canvas (a logo larga ficava
+    # minuscula). Formato ICO com PNG embutido.
     $iconBmp=New-Object Drawing.Bitmap(256,256)
     $g=[Drawing.Graphics]::FromImage($iconBmp)
     $g.Clear([Drawing.Color]::Transparent)
     $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-    $scale=[Math]::Min(248/$logo.Width,248/$logo.Height)
-    $w=[int]($logo.Width*$scale);$h=[int]($logo.Height*$scale)
-    $g.DrawImage($logo,[int]((256-$w)/2),[int]((256-$h)/2),$w,$h)
+    $g.DrawImage($sphere,4,4,248,248)
     $g.Dispose()
     $pngStream=New-Object IO.MemoryStream
     $iconBmp.Save($pngStream,[Drawing.Imaging.ImageFormat]::Png)
@@ -59,19 +75,32 @@ try{
     # O icone instalado tambem passa a ser a logo nova.
     [IO.File]::WriteAllBytes((Join-Path $stage 'Recursos\TarginoLauncher.ico'),$icoBytes)
 
-    # Arte do assistente: fundo branco, logo centralizada (como no RetroStation).
-    foreach($spec in @(@('WizardImage.bmp',164,314),@('WizardSmallImage.bmp',55,55))){
-        $bmp=New-Object Drawing.Bitmap($spec[1],$spec[2])
-        $g=[Drawing.Graphics]::FromImage($bmp)
-        $g.Clear([Drawing.Color]::White)
-        $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-        $scale=[Math]::Min(($spec[1]-12)/$logo.Width,($spec[2]-12)/$logo.Height)
-        $w=[int]($logo.Width*$scale);$h=[int]($logo.Height*$scale)
-        $g.DrawImage($logo,[int](($spec[1]-$w)/2),[int](($spec[2]-$h)/2),$w,$h)
-        $g.Dispose()
-        $bmp.Save((Join-Path $PSScriptRoot $spec[0]),[Drawing.Imaging.ImageFormat]::Bmp)
-        $bmp.Dispose()
-    }
+    # Arte do assistente (fundo branco, como no RetroStation).
+    # Tela inicial/final (164x314): esfera grande no topo + logo completa
+    # abaixo, para nao ficar perdida no meio do branco.
+    $bmp=New-Object Drawing.Bitmap(164,314)
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    $g.Clear([Drawing.Color]::White)
+    $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.DrawImage($sphere,12,42,140,140)
+    $scale=[Math]::Min(152/$logo.Width,50/$logo.Height)
+    $w=[int]($logo.Width*$scale);$h=[int]($logo.Height*$scale)
+    $g.DrawImage($logo,[int]((164-$w)/2),206,$w,$h)
+    $g.Dispose()
+    $bmp.Save((Join-Path $PSScriptRoot 'WizardImage.bmp'),[Drawing.Imaging.ImageFormat]::Bmp)
+    $bmp.Dispose()
+
+    # Imagem pequena das telas internas (55x55): so a esfera, preenchendo
+    # o canvas (a logo completa larga virava ~43x14, ilegivel).
+    $bmp=New-Object Drawing.Bitmap(55,55)
+    $g=[Drawing.Graphics]::FromImage($bmp)
+    $g.Clear([Drawing.Color]::White)
+    $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.DrawImage($sphere,1,1,53,53)
+    $g.Dispose()
+    $bmp.Save((Join-Path $PSScriptRoot 'WizardSmallImage.bmp'),[Drawing.Imaging.ImageFormat]::Bmp)
+    $bmp.Dispose()
+    $sphere.Dispose()
 }finally{$logo.Dispose()}
 
 # O icone mudou depois do manifesto: refaz os hashes no mesmo formato.
