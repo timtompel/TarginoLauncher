@@ -48,6 +48,99 @@ function Show-LauncherActionList([string]$MenuTitle,$Actions) {
         catch{Write-LauncherLog 'ui.action' $_.Exception.ToString();[void][Windows.MessageBox]::Show($window,('Nao foi possivel executar a opcao: '+$_.Exception.Message),'TarginoLauncher')}
     }
 }
+function Show-LauncherSettings($Groups) {
+    $dialog=New-Object Windows.Window;if(-not $Verify){$dialog.Owner=$window};$dialog.Title='Configuracoes'
+    $workArea=[Windows.SystemParameters]::WorkArea
+    $dialog.Width=[Math]::Min(620,[Math]::Max(520,$workArea.Width-40));$dialog.MinWidth=520
+    $dialog.SizeToContent='Height';$dialog.MaxHeight=[Math]::Max(480,$workArea.Height-40)
+    $dialog.WindowStartupLocation='CenterOwner';$dialog.Background='#0B1512';$dialog.Foreground='#EEF6F0';$dialog.FontFamily='Segoe UI';$dialog.ResizeMode='CanResizeWithGrip'
+    Enable-ModalKeyboard $dialog
+    $state=@{chosen=$null;groups=@()}
+    $dialog.Tag=$state
+    $root=New-Object Windows.Controls.Grid;$root.Margin='20,18,20,16'
+    # Linhas Auto/Star/Auto: cabecalho e rodape fixos, corpo elastico com
+    # rolagem apenas como reserva (mesma correcao da tela de controle).
+    $headerRow=New-Object Windows.Controls.RowDefinition;$headerRow.Height=[Windows.GridLength]::Auto;[void]$root.RowDefinitions.Add($headerRow)
+    $bodyRow=New-Object Windows.Controls.RowDefinition;$bodyRow.Height=[Windows.GridLength]::new(1,[Windows.GridUnitType]::Star);[void]$root.RowDefinitions.Add($bodyRow)
+    $footerRow=New-Object Windows.Controls.RowDefinition;$footerRow.Height=[Windows.GridLength]::Auto;[void]$root.RowDefinitions.Add($footerRow)
+    $header=New-Object Windows.Controls.StackPanel;$header.Margin='0,0,0,14'
+    $heading=New-Object Windows.Controls.TextBlock;$heading.Text='Configuracoes';$heading.FontSize=22;$heading.FontWeight='SemiBold';[void]$header.Children.Add($heading)
+    $subtitle=New-Object Windows.Controls.TextBlock;$subtitle.Text='Biblioteca, controle, Telegram e atualizacoes do TarginoLauncher. Toque num grupo para expandir.';$subtitle.FontSize=12.5;$subtitle.Foreground='#9FC3AB';$subtitle.TextWrapping='Wrap';$subtitle.Margin='0,3,0,0';[void]$header.Children.Add($subtitle)
+    [void]$root.Children.Add($header)
+    $panel=New-Object Windows.Controls.StackPanel
+    foreach($group in $Groups){
+        $section=New-Object Windows.Controls.Border;$section.Background='#0F2117';$section.BorderBrush='#1F4630';$section.BorderThickness='1';$section.CornerRadius='12';$section.Margin='0,0,0,10'
+        $sectionPanel=New-Object Windows.Controls.StackPanel;$section.Child=$sectionPanel
+        $head=New-Object Windows.Controls.Button;$head.Background='Transparent';$head.BorderThickness='0';$head.Padding='14,12';$head.HorizontalContentAlignment='Stretch';$head.Cursor='Hand';$head.Foreground='#EEF6F0'
+        $headGrid=New-Object Windows.Controls.Grid
+        $iconColumn=New-Object Windows.Controls.ColumnDefinition;$iconColumn.Width=[Windows.GridLength]::new(48);[void]$headGrid.ColumnDefinitions.Add($iconColumn)
+        [void]$headGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+        $arrowColumn=New-Object Windows.Controls.ColumnDefinition;$arrowColumn.Width=[Windows.GridLength]::new(28);[void]$headGrid.ColumnDefinitions.Add($arrowColumn)
+        $iconBox=New-Object Windows.Controls.Border;$iconBox.Width=36;$iconBox.Height=36;$iconBox.CornerRadius='10';$iconBox.Background='#1C3D28';$iconBox.HorizontalAlignment='Left';$iconBox.VerticalAlignment='Center'
+        $iconText=New-Object Windows.Controls.TextBlock;$iconText.Text=[string]$group.icon;$iconText.FontSize=17;$iconText.Foreground='#9FE8B4';$iconText.HorizontalAlignment='Center';$iconText.VerticalAlignment='Center';$iconBox.Child=$iconText
+        [void]$headGrid.Children.Add($iconBox)
+        $headTexts=New-Object Windows.Controls.StackPanel;$headTexts.VerticalAlignment='Center'
+        $groupTitle=New-Object Windows.Controls.TextBlock;$groupTitle.Text=[string]$group.title;$groupTitle.FontSize=15.5;$groupTitle.FontWeight='SemiBold';[void]$headTexts.Children.Add($groupTitle)
+        if($group.summary){$groupSummary=New-Object Windows.Controls.TextBlock;$groupSummary.Text=[string]$group.summary;$groupSummary.FontSize=11.5;$groupSummary.Foreground='#9FC3AB';$groupSummary.TextWrapping='Wrap';[void]$headTexts.Children.Add($groupSummary)}
+        [Windows.Controls.Grid]::SetColumn($headTexts,1);[void]$headGrid.Children.Add($headTexts)
+        $arrow=New-Object Windows.Controls.TextBlock;$arrow.Text=[char]0x25B8;$arrow.FontSize=15;$arrow.Foreground='#57D977';$arrow.HorizontalAlignment='Center';$arrow.VerticalAlignment='Center';$arrow.RenderTransformOrigin='0.5,0.5'
+        $arrow.RenderTransform=New-Object Windows.Media.RotateTransform 0
+        [Windows.Controls.Grid]::SetColumn($arrow,2);[void]$headGrid.Children.Add($arrow)
+        $head.Content=$headGrid;[void]$sectionPanel.Children.Add($head)
+        $body=New-Object Windows.Controls.StackPanel;$body.Margin='12,2,12,5'
+        foreach($item in $group.items){
+            $card=New-Object Windows.Controls.Button;$card.Tag=$item.source;$card.IsEnabled=[bool]$item.enabled
+            $card.Background='#12271A';$card.BorderBrush='#1F4630';$card.BorderThickness='1';$card.Padding='13,10';$card.Margin='0,0,0,7'
+            $card.HorizontalContentAlignment='Stretch';$card.Foreground='#EEF6F0';$card.Cursor='Hand'
+            if(-not $item.enabled){$card.Opacity=0.55;$card.Cursor='Arrow'}
+            $cardGrid=New-Object Windows.Controls.Grid
+            [void]$cardGrid.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+            $tailColumn=New-Object Windows.Controls.ColumnDefinition;$tailColumn.Width=[Windows.GridLength]::Auto;[void]$cardGrid.ColumnDefinitions.Add($tailColumn)
+            $texts=New-Object Windows.Controls.StackPanel;$texts.VerticalAlignment='Center'
+            $label=New-Object Windows.Controls.TextBlock;$label.Text=[string]$item.label;$label.FontSize=14;$label.FontWeight='SemiBold';[void]$texts.Children.Add($label)
+            if($item.description){$description=New-Object Windows.Controls.TextBlock;$description.Text=[string]$item.description;$description.FontSize=11.5;$description.Foreground='#9FC3AB';$description.TextWrapping='Wrap';[void]$texts.Children.Add($description)}
+            [void]$cardGrid.Children.Add($texts)
+            if($null -ne $item.badge -and [string]$item.badge -ne ''){
+                $badge=New-Object Windows.Controls.Border;$badge.Background='#1C3D28';$badge.CornerRadius='10';$badge.Padding='10,3';$badge.VerticalAlignment='Center';$badge.Margin='10,0,0,0'
+                $badgeText=New-Object Windows.Controls.TextBlock;$badgeText.Text=[string]$item.badge;$badgeText.FontSize=11.5;$badgeText.Foreground='#9FE8B4';$badge.Child=$badgeText
+                [Windows.Controls.Grid]::SetColumn($badge,1);[void]$cardGrid.Children.Add($badge)
+            }elseif($item.enabled){
+                $chevron=New-Object Windows.Controls.TextBlock;$chevron.Text=[char]0x203A;$chevron.FontSize=17;$chevron.Foreground='#57D977';$chevron.VerticalAlignment='Center';$chevron.Margin='10,0,0,0'
+                [Windows.Controls.Grid]::SetColumn($chevron,1);[void]$cardGrid.Children.Add($chevron)
+            }
+            $card.Content=$cardGrid
+            $card.Add_Click({param($sender,$e) $state.chosen=$sender.Tag;$dialog.DialogResult=$true}.GetNewClosure())
+            [void]$body.Children.Add($card)
+        }
+        [void]$sectionPanel.Children.Add($body)
+        $entry=@{title=[string]$group.title;head=$head;body=$body;arrow=$arrow;expanded=[bool]$group.expanded}
+        $body.Visibility=if($entry.expanded){'Visible'}else{'Collapsed'}
+        $arrow.RenderTransform.Angle=if($entry.expanded){90}else{0}
+        $head.Add_Click({
+            $entry.expanded=-not $entry.expanded
+            $body.Visibility=if($entry.expanded){'Visible'}else{'Collapsed'}
+            $arrow.RenderTransform.Angle=if($entry.expanded){90}else{0}
+        }.GetNewClosure())
+        $state.groups+=@($entry)
+        [void]$panel.Children.Add($section)
+    }
+    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.Content=$panel;$scroll.VerticalScrollBarVisibility='Auto';$scroll.HorizontalScrollBarVisibility='Disabled';$scroll.Padding='0,0,4,0'
+    [Windows.Controls.Grid]::SetRow($scroll,1);[void]$root.Children.Add($scroll)
+    $footer=New-Object Windows.Controls.Grid;$footer.Margin='0,6,0,0';$footer.Height=48
+    [void]$footer.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition))
+    $backColumn=New-Object Windows.Controls.ColumnDefinition;$backColumn.Width=[Windows.GridLength]::new(180);[void]$footer.ColumnDefinitions.Add($backColumn)
+    $back=New-Object Windows.Controls.Button;$back.Content='Voltar';$back.Height=48;$back.Padding='12,0';$back.FontSize=14;$back.Background='#1A2B21';$back.Foreground='#CFE8D6';$back.BorderBrush='#2C5A3E';$back.IsCancel=$true;$back.Add_Click({$dialog.Close()}.GetNewClosure())
+    [Windows.Controls.Grid]::SetColumn($back,1);[void]$footer.Children.Add($back)
+    [Windows.Controls.Grid]::SetRow($footer,2);[void]$root.Children.Add($footer)
+    $dialog.Content=$root
+    $dialog.Add_ContentRendered({if($state.groups.Count){[void]$state.groups[0].head.Focus()}}.GetNewClosure())
+    if($Verify){return $dialog}
+    $result=$dialog.ShowDialog();$source=$state.chosen
+    if($result -eq $true -and $source){
+        try{$source.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))}
+        catch{Write-LauncherLog 'ui.action' $_.Exception.ToString();[void][Windows.MessageBox]::Show($window,('Nao foi possivel executar a opcao: '+$_.Exception.Message),'TarginoLauncher')}
+    }
+}
 function Show-GameRemovalDialog {
     if(-not $script:Selected){return}
     if($script:ActiveInstall -or $script:DownloadQueue.Count -or ($script:FrontendProcess -and -not $script:FrontendProcess.HasExited)){throw 'Aguarde as operacoes em andamento antes de desinstalar.'}
@@ -108,21 +201,50 @@ $script:InstalledUpdatesSource=New-Object Windows.Controls.Button;$InstalledUpda
 $script:AboutButton=New-Object Windows.Controls.Button;$AboutButton.Content='Sobre';$AboutButton.Add_Click({Show-LauncherAbout})
 $script:CopyErrorButton=New-Object Windows.Controls.Button;$CopyErrorButton.Add_Click({try{[Windows.Clipboard]::SetText([string]$Status.Text);[void][Windows.MessageBox]::Show('Mensagem copiada para a area de transferencia.','TarginoLauncher')}catch{}})
 $script:QueueButton=New-Object Windows.Controls.Button;$QueueButton.Add_Click({Show-DownloadQueue})
-$settings.Add_Click({Show-LauncherActionList 'Configuracoes' @(
-    @{label='Escolher biblioteca';source=$ChooseRoot;enabled=$true},
-    @{label='Recarregar catalogo';source=$Reload;enabled=$true},
-    @{label='Adicionar jogo';source=$homeAdd;enabled=$true},
-    @{label='Configurar controle';source=$ControllerSettingsSource;enabled=$true},
-    @{label='Conectar Telegram';source=$connectButton;enabled=$true},
-    @{label='Verificar / atualizar launcher';source=$FrontendButton;enabled=$FrontendButton.IsEnabled},
-    @{label='Cancelar atualizacao do launcher';source=$CancelFrontendButton;enabled=([bool]$script:FrontendProcess -and -not $script:FrontendProcess.HasExited)},
-    @{label='Verificar Central original';source=$baseCheckButton;enabled=$baseCheckButton.IsEnabled},
-    @{label='Atualizar Central original (oficial)';source=$OfficialBaseUpdateButton;enabled=([bool]$script:BaseLatestResult -and $script:BaseLatestResult.state -eq 'changed' -and $script:BaseLatestRoot -eq $script:GamesRoot)},
-    @{label=('Atualizar jogos instalados ('+(@(Get-InstalledUpdateCandidates).Count)+')');source=$InstalledUpdatesSource;enabled=(@(Get-InstalledUpdateCandidates).Count -gt 0)},
-    @{label=('Fila de downloads ('+($script:DownloadQueue.Count+$(if($script:ActiveInstall){1}else{0}))+'; '+$script:DownloadQueue.Count+' aguardando)');source=$QueueButton;enabled=($script:DownloadQueue.Count -gt 0)},
-    @{label='Copiar ultima mensagem / erro';source=$CopyErrorButton;enabled=(-not [string]::IsNullOrWhiteSpace($Status.Text))},
-    @{label='Sobre';source=$AboutButton;enabled=$true}
-)})
+$settings.Add_Click({
+    $gameCount=@($script:Catalog).Count
+    $centralVersion=''
+    if($script:BaseLatestResult -and $script:BaseLatestRoot -eq $script:GamesRoot -and $script:BaseLatestResult.version){$centralVersion='Central v'+$script:BaseLatestResult.version}
+    $launcherVersion=''
+    $versionFile=Join-Path $script:AppRoot 'versao.json'
+    if(Test-Path -LiteralPath $versionFile){try{$launcherVersion=[string](Read-CentralJson $versionFile).version}catch{}}
+    $librarySummary=if($gameCount -gt 0){([string]$gameCount+' jogos')}elseif($script:GamesRoot){'Catalogo vazio'}else{'Nenhuma biblioteca conectada'}
+    if($centralVersion){$librarySummary+=' - '+$centralVersion}
+    $updatesSummary=@()
+    if($launcherVersion){$updatesSummary+=@('Launcher '+$launcherVersion)}
+    if($centralVersion){$updatesSummary+=@($centralVersion)}
+    $telegramConnected=Test-Path -LiteralPath (Join-Path $script:AppRoot 'Dados\Telegram\session.json')
+    $updateCandidates=@(Get-InstalledUpdateCandidates).Count
+    $queueWaiting=$script:DownloadQueue.Count
+    $queueTotal=$queueWaiting+$(if($script:ActiveInstall){1}else{0})
+    $queueSummary=if($queueTotal -gt 0){([string]$queueTotal+' na fila - '+$queueWaiting+' aguardando')}else{'Fila vazia'}
+    $cancelEnabled=([bool]$script:FrontendProcess -and -not $script:FrontendProcess.HasExited)
+    $baseUpdateEnabled=([bool]$script:BaseLatestResult -and $script:BaseLatestResult.state -eq 'changed' -and $script:BaseLatestRoot -eq $script:GamesRoot)
+    $baseUpdateDescription=if($baseUpdateEnabled){'Nova versao do Central disponivel'}elseif($script:BaseLatestResult -and $script:BaseLatestRoot -eq $script:GamesRoot){'Pacote confere com o ultimo aplicado'}else{'Verifique a Central original primeiro'}
+    Show-LauncherSettings @(
+        @{title='Biblioteca';icon=[char]0x25A6;summary=$librarySummary;expanded=$true;items=@(
+            @{label='Escolher biblioteca';description=$(if($script:GamesRoot){[string]$script:GamesRoot}else{'Pasta da Central Arquivista'});source=$ChooseRoot;enabled=$true},
+            @{label='Recarregar catalogo';description=$(if($gameCount -gt 0){([string]$gameCount+' jogos na ultima leitura')}else{'Ler o catalogo novamente'});source=$Reload;enabled=$true},
+            @{label='Adicionar jogo';description='Cadastrar um recompilado manualmente';source=$homeAdd;enabled=$true}
+        )},
+        @{title='Controle e Telegram';icon=[char]0x25CE;summary=$(if($telegramConnected){'Telegram conectado'}else{'Botoes do launcher - downloads pelo tdl'});expanded=$false;items=@(
+            @{label='Configurar controle';description='Botoes do launcher';source=$ControllerSettingsSource;enabled=$true},
+            @{label='Conectar Telegram';description=$(if($telegramConnected){'Conta conectada neste PC'}else{'Downloads pelo tdl'});source=$connectButton;enabled=$true}
+        )},
+        @{title='Atualizacoes';icon=[char]0x21BB;summary=($updatesSummary -join ' - ');expanded=$false;items=@(
+            @{label='Verificar / atualizar launcher';description=$(if($launcherVersion){'Versao atual '+$launcherVersion}else{'Consultar a versao mais recente'});source=$FrontendButton;enabled=$FrontendButton.IsEnabled},
+            @{label='Cancelar atualizacao do launcher';description=$(if($cancelEnabled){'Interromper a atualizacao em andamento'}else{'Nenhuma atualizacao em andamento'});source=$CancelFrontendButton;enabled=$cancelEnabled},
+            @{label='Verificar Central original';description=$(if($centralVersion){$centralVersion}else{'Consultar a versao da base'});source=$baseCheckButton;enabled=$baseCheckButton.IsEnabled},
+            @{label='Atualizar Central original (oficial)';description=$baseUpdateDescription;source=$OfficialBaseUpdateButton;enabled=$baseUpdateEnabled},
+            @{label='Atualizar jogos instalados';description=$(if($updateCandidates -gt 0){'Versoes novas disponiveis'}else{'Nenhum jogo com versao nova'});badge=[string]$updateCandidates;source=$InstalledUpdatesSource;enabled=($updateCandidates -gt 0)}
+        )},
+        @{title='Downloads e suporte';icon=[char]0x2B07;summary=$queueSummary;expanded=$false;items=@(
+            @{label='Fila de downloads';description=([string]($queueTotal-$queueWaiting)+' baixando - '+$queueWaiting+' aguardando');source=$QueueButton;enabled=($queueWaiting -gt 0)},
+            @{label='Copiar ultima mensagem / erro';description=$(if([string]::IsNullOrWhiteSpace($Status.Text)){'Nenhuma mensagem no momento'}else{'Para pedir ajuda'});source=$CopyErrorButton;enabled=(-not [string]::IsNullOrWhiteSpace($Status.Text))},
+            @{label='Sobre';description='Versao, creditos e links do projeto';source=$AboutButton;enabled=$true}
+        )}
+    )
+})
 foreach($child in $PlatformHome.Children){if($child -is [Windows.Controls.Button]){$child.Visibility='Collapsed'}}
 $addButton.Visibility='Collapsed'
 $baseCheckButton.Visibility='Collapsed';$FrontendButton.Visibility='Collapsed'
