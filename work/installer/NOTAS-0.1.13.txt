@@ -1,0 +1,13 @@
+Visual novo, telas de controle e configurações renovadas e correção da verificação da Central Arquivista.
+
+- Nova logo e visual atualizado no launcher, no site e no instalador.
+- Nova tela Configurações > Configurar controle, com foto de controle Xbox Series e destaque no botão da ação selecionada.
+- Nova tela de Configurações organizada em grupos que expandem: Biblioteca, Controle e Telegram, Atualizações e Downloads e suporte.
+- Correcao da verificação da Central Arquivista, que agora reconhece o programa novo da base (Central Arquivista.exe).
+- Novo instalador em português (SetupInno), com termo de uso e preservação dos dados ao desinstalar, como instalador extra.
+- O instalador tradicional continua sendo o usado pela atualização automatica de quem já usa o launcher.
+- Documentação e site atualizados.
+
+Quem já usa o launcher: Configurações > Verificar / atualizar launcher. Dados, biblioteca e jogos são preservados.
+
+Não inclui jogos nem o programa original. Base: Central Arquivista.

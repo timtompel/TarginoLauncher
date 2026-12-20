@@ -1,3 +1,28 @@
+# Alterações da 0.1.13 (sobre a 0.1.12)
+
+Visual novo, telas renovadas, correção da verificação da Central Arquivista e instalador Inno como extra.
+
+## 1. Visual e telas
+
+- Nova logo e visual atualizado no launcher (cabeçalho e Sobre), no site e no instalador.
+- Nova tela **Configurações → Configurar controle**, com foto real de controle Xbox Series, destaque no botão da ação selecionada e cartões de ação; fluxo de captura/troca/salvar preservado.
+- Nova tela de **Configurações** organizada em grupos que expandem (Biblioteca, Controle e Telegram, Atualizações e Downloads e suporte), com resumos de dados reais e motivo nos itens desativados.
+
+## 2. Central Arquivista
+
+- Correção da verificação/atualização da base: reconhece o programa novo da base, `Central Arquivista.exe` na raiz, com o caminho antigo `Arquivismo\Launcher.ps1` como reserva.
+
+## 3. Instalador
+
+- Novo instalador Inno Setup em português (`-SetupInno.exe`), com termo de uso, logo nova e preservação de Dados/Biblioteca/Cache/Capas ao desinstalar; registro único no Windows e proteções de pasta também na instalação silenciosa.
+- O SetupInno é um instalador **extra**: o instalador tradicional (`-Setup.exe`) continua sendo o pacote da atualização automática de quem está na 0.1.12.
+
+## 4. Documentação e site
+
+- README, CHANGELOG e site atualizados (banner/logo novos e versão).
+
+---
+
 # Alterações da 0.1.12 (sobre a 0.1.11)
 
 Fila, atualização de jogos instalados, catálogo e diagnóstico. Resumo a partir das notas oficiais da release v0.1.12.
